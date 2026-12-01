@@ -1,0 +1,13 @@
+{% extends "base_publica.html" %}
+{% block titulo %}Ingresar{% endblock %}
+{% block tarjeta %}
+<h1 class="text-xl font-bold">Ingresar a la plataforma</h1>
+<p class="mb-6 mt-1 text-sm text-slate-500">Use el correo con el que fue registrado.</p>
+<form method="post" class="space-y-4">
+  {% csrf_token %}
+  {% include "includes/formulario.html" with una_columna=True %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="w-full rounded-full bg-azul py-3 text-sm font-semibold text-white hover:bg-azul-osc">Ingresar</button>
+</form>
+<p class="mt-5 text-center text-sm"><a href="{% url 'cuentas:recuperar' %}" class="text-azul hover:underline">¿Olvidó su contraseña?</a></p>
+{% endblock %}

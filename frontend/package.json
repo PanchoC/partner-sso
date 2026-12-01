@@ -1,0 +1,12 @@
+{
+  "name": "partner-sso-frontend",
+  "private": true,
+  "description": "Compila el CSS de la plataforma. Solo se necesita al cambiar las plantillas.",
+  "scripts": {
+    "css": "tailwindcss -c tailwind.config.js -i entrada.css -o ../static/css/app.css --minify",
+    "css:vigilar": "tailwindcss -c tailwind.config.js -i entrada.css -o ../static/css/app.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

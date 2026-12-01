@@ -1,0 +1,17 @@
+{% extends "base_publica.html" %}
+{% block titulo %}Crear contraseña{% endblock %}
+{% block tarjeta %}
+{% if validlink %}
+  <h1 class="text-xl font-bold">Cree su contraseña</h1>
+  <p class="mb-6 mt-1 text-sm text-slate-500">Mínimo 10 caracteres. Evite datos personales y contraseñas comunes.</p>
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    {% include "includes/formulario.html" with una_columna=True %}
+    <button class="w-full rounded-full bg-azul py-3 text-sm font-semibold text-white hover:bg-azul-osc">Guardar contraseña</button>
+  </form>
+{% else %}
+  <h1 class="text-xl font-bold">El enlace no es válido</h1>
+  <p class="mt-2 text-sm text-slate-600">El enlace ya fue usado o venció. Solicite uno nuevo.</p>
+  <a href="{% url 'cuentas:recuperar' %}" class="mt-6 block rounded-full bg-azul py-3 text-center text-sm font-semibold text-white hover:bg-azul-osc">Solicitar nuevo enlace</a>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Cambiar contraseña{% endblock %}
+{% block contenido %}
+<div class="mx-auto max-w-md rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
+  <h1 class="text-xl font-bold">Cambiar contraseña</h1>
+  <form method="post" class="mt-6 space-y-4">
+    {% csrf_token %}
+    {% include "includes/formulario.html" with una_columna=True %}
+    <button class="w-full rounded-full bg-azul py-3 text-sm font-semibold text-white hover:bg-azul-osc">Guardar</button>
+  </form>
+</div>
+{% endblock %}

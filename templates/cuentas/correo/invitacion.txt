@@ -1,0 +1,15 @@
+{% autoescape off %}Estimado/a {{ usuario.first_name|default:usuario.email }}:
+
+Grupo Partner Latam le ha dado acceso a {{ plataforma }}, la plataforma donde podrá consultar el avance del sistema de gestión de Seguridad y Salud en el Trabajo de {{ empresa.razon_social }}.
+
+Para activar su cuenta, cree su contraseña en el siguiente enlace:
+
+{{ enlace }}
+
+Por seguridad, el enlace funciona una sola vez y vence en {{ horas_vigencia }} horas. Su usuario es este correo: {{ usuario.email }}
+
+Si no esperaba este mensaje, puede ignorarlo.
+
+Grupo Partner Latam
+Seguridad, Salud y Ambiente
+{% endautoescape %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Empresas cliente{% endblock %}
+{% block contenido %}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="text-xs font-bold uppercase tracking-widest text-azul">Clientes</p>
+    <h1 class="text-2xl font-bold sm:text-3xl">Empresas cliente</h1>
+  </div>
+  <a href="{% url 'empresas:crear' %}" class="rounded-full bg-azul px-5 py-2.5 text-sm font-semibold text-white hover:bg-azul-osc">+ Nueva empresa</a>
+</div>
+
+{# Los filtros actualizan la tabla sin recargar la página (HTMX). #}
+<form class="mb-6 grid gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-5"
+      hx-get="{% url 'empresas:lista' %}" hx-target="#tabla-empresas" hx-trigger="input changed delay:300ms from:input, change from:select" hx-push-url="true">
+  <div class="lg:col-span-1">{{ filtros.q }}</div>
+  <div>{{ filtros.pais }}</div>
+  <div>{{ filtros.categoria }}</div>
+  <div>{{ filtros.plan }}</div>
+  <div>{{ filtros.estado }}</div>
+</form>
+
+<div id="tabla-empresas">
+  {% include "empresas/_tabla.html" %}
+</div>
+{% endblock %}

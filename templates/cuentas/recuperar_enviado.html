@@ -1,0 +1,8 @@
+{% extends "base_publica.html" %}
+{% block titulo %}Revise su correo{% endblock %}
+{% block tarjeta %}
+<h1 class="text-xl font-bold">Revise su correo</h1>
+<p class="mt-2 text-sm text-slate-600">Si el correo está registrado, recibirá en unos minutos un enlace para crear una nueva contraseña. Revise también la carpeta de correo no deseado.</p>
+<p class="mt-2 text-sm text-slate-600">Si aún no ha activado su cuenta, pida a su técnico que le reenvíe la invitación.</p>
+<a href="{% url 'cuentas:login' %}" class="mt-6 block rounded-full bg-azul py-3 text-center text-sm font-semibold text-white hover:bg-azul-osc">Volver a ingresar</a>
+{% endblock %}

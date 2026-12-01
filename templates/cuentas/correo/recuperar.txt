@@ -1,0 +1,10 @@
+{% autoescape off %}Recibimos una solicitud para crear una nueva contraseña para {{ email }}.
+
+Ingrese al siguiente enlace (funciona una sola vez):
+
+{{ protocol }}://{{ domain }}{% url 'cuentas:crear_contrasena' uidb64=uid token=token %}
+
+Si usted no lo solicitó, ignore este mensaje: su contraseña actual sigue vigente.
+
+Grupo Partner Latam
+{% endautoescape %}

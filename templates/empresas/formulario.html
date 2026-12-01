@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="mx-auto max-w-3xl">
+  {% if empresa %}<p class="text-xs font-bold uppercase tracking-widest text-azul">{{ empresa.razon_social }}</p>{% endif %}
+  <h1 class="mb-2 text-2xl font-bold">{{ titulo }}</h1>
+  {% if descripcion %}<p class="mb-6 text-sm text-slate-600">{{ descripcion }}</p>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="mt-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-8">
+    {% csrf_token %}
+    {% include "includes/formulario.html" %}
+    <div class="mt-8 flex flex-wrap justify-end gap-3">
+      <a href="{{ cancelar_url }}" class="rounded-full px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</a>
+      <button class="rounded-full bg-azul px-6 py-2.5 text-sm font-semibold text-white hover:bg-azul-osc">{{ texto_boton|default:"Guardar" }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

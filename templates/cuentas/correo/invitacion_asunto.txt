@@ -1,0 +1,1 @@
+Su acceso a la plataforma de Seguridad y Salud de {{ empresa.razon_social }}

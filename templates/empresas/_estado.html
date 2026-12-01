@@ -1,0 +1,5 @@
+<span class="inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold
+  {% if empresa.estado == 'activo' %}bg-emerald-50 text-emerald-700
+  {% elif empresa.estado == 'prospecto' %}bg-amber-50 text-amber-700
+  {% elif empresa.estado == 'suspendido' %}bg-red-50 text-red-700
+  {% else %}bg-slate-100 text-slate-600{% endif %}">{{ empresa.get_estado_display }}</span>

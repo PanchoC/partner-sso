@@ -1,0 +1,61 @@
+# Entorno de desarrollo local.
+#   docker compose up --build              -> levanta la plataforma en http://localhost:8000
+#   docker compose --profile metabase up   -> incluye Metabase en http://localhost:3000
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: partner_sso
+      POSTGRES_USER: partner
+      POSTGRES_PASSWORD: partner_local
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U partner -d partner_sso"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+
+  # Bandeja de correo de prueba: vea los correos enviados en http://localhost:8025
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
+  web:
+    build: .
+    env_file: .env
+    environment:
+      PREPARAR_BD: "1"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  worker:
+    build: .
+    env_file: .env
+    command: celery -A config worker -l info
+    volumes:
+      - .:/app
+    depends_on:
+      - web
+      - redis
+
+  metabase:
+    image: metabase/metabase
+    profiles: ["metabase"]
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+
+volumes:
+  datos_postgres:

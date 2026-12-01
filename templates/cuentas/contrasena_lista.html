@@ -1,0 +1,7 @@
+{% extends "base_publica.html" %}
+{% block titulo %}Contraseña guardada{% endblock %}
+{% block tarjeta %}
+<h1 class="text-xl font-bold">Su contraseña está lista</h1>
+<p class="mt-2 text-sm text-slate-600">Ya puede ingresar a la plataforma con su correo y su nueva contraseña.</p>
+<a href="{% url 'cuentas:login' %}" class="mt-6 block rounded-full bg-azul py-3 text-center text-sm font-semibold text-white hover:bg-azul-osc">Ingresar</a>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base_publica.html" %}
+{% block titulo %}Recuperar contraseña{% endblock %}
+{% block tarjeta %}
+<h1 class="text-xl font-bold">Recuperar contraseña</h1>
+<p class="mb-6 mt-1 text-sm text-slate-500">Le enviaremos un enlace seguro para crear una nueva contraseña.</p>
+<form method="post" class="space-y-4">
+  {% csrf_token %}
+  {% include "includes/formulario.html" with una_columna=True %}
+  <button class="w-full rounded-full bg-azul py-3 text-sm font-semibold text-white hover:bg-azul-osc">Enviar enlace</button>
+</form>
+<p class="mt-5 text-center text-sm"><a href="{% url 'cuentas:login' %}" class="text-azul hover:underline">Volver a ingresar</a></p>
+{% endblock %}

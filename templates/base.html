@@ -1,0 +1,65 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}{{ PLATAFORMA_NOMBRE }}{% endblock %} · Grupo Partner Latam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  {# CSS compilado con Tailwind (frontend/) y HTMX incluidos en el proyecto: no dependen de servicios externos. #}
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/htmx.min.js' %}" defer></script>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+
+{% block cuerpo %}
+<header class="bg-tinta text-white">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
+    <a href="{% url 'nucleo:inicio' %}" class="flex flex-col leading-none" aria-label="Inicio">
+      <span class="text-[11px] font-light tracking-wider text-slate-300">GRUPO</span>
+      <span class="text-xl"><span class="font-extrabold text-azul">PARTNER</span><span class="font-light text-slate-300">LATAM</span></span>
+    </a>
+
+    <button type="button" class="rounded p-2 md:hidden" onclick="document.getElementById('menu').classList.toggle('hidden')" aria-label="Menú">
+      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+
+    <nav id="menu" class="hidden w-full flex-col gap-3 md:flex md:w-auto md:flex-row md:items-center md:gap-6">
+      {% if user.es_personal_consultora %}
+        <a href="{% url 'empresas:lista' %}" class="text-sm text-slate-200 hover:text-azul">Empresas</a>
+        <a href="{% url 'empresas:crear' %}" class="text-sm text-slate-200 hover:text-azul">Nueva empresa</a>
+        {% if user.es_superadmin %}<a href="{% url 'admin:index' %}" class="text-sm text-slate-200 hover:text-azul">Configuración</a>{% endif %}
+      {% endif %}
+
+      {% if empresas_usuario|length > 1 %}
+        <form method="post" action="{% url 'nucleo:seleccionar_empresa' %}">
+          {% csrf_token %}
+          <select name="empresa" onchange="this.form.submit()" aria-label="Empresa activa"
+                  class="rounded-lg border-0 bg-tinta-2 px-3 py-1.5 text-sm text-white">
+            {% for e in empresas_usuario %}
+              <option value="{{ e.pk }}" {% if request.empresa_activa and e.pk == request.empresa_activa.pk %}selected{% endif %}>{{ e.razon_social }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      {% endif %}
+
+      <div class="flex items-center gap-3 border-t border-white/10 pt-3 md:border-0 md:pt-0">
+        <a href="{% url 'cuentas:cambiar_contrasena' %}" class="text-sm text-slate-300 hover:text-white" title="Cambiar contraseña">{{ user }}</a>
+        <form method="post" action="{% url 'cuentas:logout' %}">
+          {% csrf_token %}
+          <button class="rounded-full border border-white/30 px-3 py-1 text-xs hover:bg-white hover:text-tinta">Salir</button>
+        </form>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="mx-auto max-w-7xl px-4 py-6 sm:py-8">
+  {% include "includes/mensajes.html" %}
+  {% block contenido %}{% endblock %}
+</main>
+{% endblock %}
+
+</body>
+</html>

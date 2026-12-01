@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Acceso no permitido{% endblock %}
+{% block contenido %}
+<div class="mx-auto max-w-lg rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200">
+  <p class="text-5xl font-extrabold text-azul">403</p>
+  <h1 class="mt-3 text-xl font-bold">Acceso no permitido</h1>
+  <p class="mt-2 text-slate-600">{% if exception %}{{ exception }}{% else %}Su usuario no tiene permiso para realizar esta acción.{% endif %}</p>
+  <a href="{% url 'nucleo:inicio' %}" class="mt-6 inline-block rounded-full bg-azul px-5 py-2 text-sm font-semibold text-white hover:bg-azul-osc">Volver al inicio</a>
+</div>
+{% endblock %}

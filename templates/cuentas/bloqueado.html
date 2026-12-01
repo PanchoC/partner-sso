@@ -1,0 +1,7 @@
+{% extends "base_publica.html" %}
+{% block titulo %}Acceso bloqueado{% endblock %}
+{% block tarjeta %}
+<h1 class="text-xl font-bold">Acceso bloqueado temporalmente</h1>
+<p class="mt-2 text-sm text-slate-600">Por seguridad, bloqueamos el ingreso tras varios intentos fallidos. Vuelva a intentarlo en una hora o recupere su contraseña.</p>
+<a href="{% url 'cuentas:recuperar' %}" class="mt-6 block rounded-full bg-azul py-3 text-center text-sm font-semibold text-white hover:bg-azul-osc">Recuperar contraseña</a>
+{% endblock %}
