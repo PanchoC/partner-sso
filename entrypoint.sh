@@ -9,6 +9,8 @@ if [ "$PREPARAR_BD" = "1" ]; then
   python manage.py migrate --noinput
   echo ">> Cargando catálogos base (países y sectores)..."
   python manage.py cargar_catalogos
+  echo ">> Cargando el catálogo normativo de Ecuador (solo agrega lo que falta)..."
+  python manage.py cargar_normativa
   python manage.py collectstatic --noinput >/dev/null
 fi
 

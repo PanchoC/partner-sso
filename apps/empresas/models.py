@@ -4,6 +4,7 @@ from django.db import models
 from django.db.models import Q, Sum
 from simple_history.models import HistoricalRecords
 
+from apps.normativa.models import OrganismoParitario
 from apps.nucleo.models import ModeloBase, Pais, Sector
 
 
@@ -129,12 +130,9 @@ class Empresa(ModeloBase):
 
 
 class CentroTrabajo(ModeloBase):
-    """Sede o centro de trabajo. El cumplimiento se evaluará por sede y se consolidará por empresa."""
+    """Sede o centro de trabajo. El cumplimiento se evalúa por sede y se consolida por empresa."""
 
-    class OrganismoParitario(models.TextChoices):
-        PARTICIPACION_DIRECTA = "participacion", "Participación directa de los trabajadores (1 a 9)"
-        DELEGADO = "delegado", "Delegado de SST y suplente (10 a 49)"
-        COMITE = "comite", "Comité paritario de SST (50 o más)"
+    OrganismoParitario = OrganismoParitario
 
     empresa = models.ForeignKey(Empresa, on_delete=models.CASCADE, related_name="sedes", verbose_name="empresa")
     nombre = models.CharField("nombre de la sede", max_length=150)
@@ -155,13 +153,20 @@ class CentroTrabajo(ModeloBase):
         return f"{self.nombre} ({self.empresa})"
 
     @classmethod
-    def organismo_para(cls, trabajadores):
-        """Organismo paritario por centro de trabajo según el Decreto Ejecutivo 255.
+    def organismo_para(cls, trabajadores, pais_id=None):
+        """Organismo paritario que corresponde a un centro de trabajo.
 
-        Los umbrales se validarán técnicamente; en la Fase 2 pasarán al catálogo normativo.
+        Usa las reglas del catálogo normativo del país (editables en el administrador). Si el
+        país no tiene reglas cargadas, aplica los umbrales del Decreto Ejecutivo 255 de Ecuador:
+        participación directa de 1 a 9, delegado de 10 a 49 y comité desde 50.
         """
         if trabajadores < 1:
             return None
+        if pais_id is not None:
+            from apps.normativa.models import ReglaOrganismoParitario
+
+            if ReglaOrganismoParitario.objects.filter(pais_id=pais_id).exists():
+                return ReglaOrganismoParitario.organismo_para(pais_id, trabajadores)
         if trabajadores < 10:
             return cls.OrganismoParitario.PARTICIPACION_DIRECTA
         if trabajadores < 50:
@@ -170,7 +175,7 @@ class CentroTrabajo(ModeloBase):
 
     @property
     def organismo_paritario(self):
-        return self.organismo_para(self.numero_trabajadores)
+        return self.organismo_para(self.numero_trabajadores, self.empresa.pais_id)
 
     @property
     def organismo_paritario_texto(self):

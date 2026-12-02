@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block titulo %}Catálogo normativo{% endblock %}
+{% block contenido %}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="text-xs font-bold uppercase tracking-widest text-azul">Parametrización</p>
+    <h1 class="text-2xl font-bold sm:text-3xl">Catálogo normativo</h1>
+    <p class="mt-1 text-sm text-slate-600">Normas y requisitos con los que se genera la matriz de cada empresa.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="{% url 'normativa:exportar' %}" class="rounded-full border border-azul px-4 py-2 text-sm font-semibold text-azul hover:bg-azul hover:text-white">Exportar a Excel</a>
+    {% if user.es_superadmin %}
+      <a href="{% url 'normativa:importar' %}" class="rounded-full border border-azul px-4 py-2 text-sm font-semibold text-azul hover:bg-azul hover:text-white">Importar Excel</a>
+      <a href="{% url 'admin:normativa_requisito_changelist' %}" class="rounded-full bg-azul px-4 py-2 text-sm font-semibold text-white hover:bg-azul-osc">Editar requisitos</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if pendientes %}
+<div class="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200">
+  <strong>{{ pendientes }} requisito{{ pendientes|pluralize }}</strong> pendiente{{ pendientes|pluralize }} de validación técnica.
+  {% if user.es_superadmin %}Revíselos y márquelos como validados en <a class="font-semibold underline" href="{% url 'admin:normativa_requisito_changelist' %}?validado__exact=0">Editar requisitos</a>.{% endif %}
+</div>
+{% endif %}
+
+<div class="mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+  {% for n in normas %}
+  <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <p class="text-xs text-slate-500">{{ n.pais }}{% if n.fecha_expedicion %} · {{ n.fecha_expedicion|date:"d/m/Y" }}{% endif %}{% if not n.vigente %} · <span class="text-red-600">No vigente</span>{% endif %}</p>
+    <p class="mt-1 font-bold">{{ n }}</p>
+    <p class="text-sm text-slate-600">{{ n.nombre }}</p>
+    <p class="mt-2 text-xs text-slate-500">{{ n.num_requisitos }} requisito{{ n.num_requisitos|pluralize }}{% if n.pendientes %} · <span class="text-amber-700">{{ n.pendientes }} por validar</span>{% endif %}</p>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+  <table class="w-full min-w-[760px] text-sm">
+    <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-3">Código</th><th class="px-4 py-3">Requisito</th><th class="px-4 py-3">Aplica a</th><th class="px-4 py-3">Se evalúa</th><th class="px-4 py-3">Vigencia</th><th class="px-4 py-3 text-right">Peso</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for r in requisitos %}
+      <tr class="align-top">
+        <td class="px-4 py-3 font-mono text-xs font-semibold text-azul-osc">{{ r.codigo }}{% if not r.validado %}<span class="mt-1 block font-sans text-[10px] font-semibold uppercase text-amber-700">Por validar</span>{% endif %}</td>
+        <td class="px-4 py-3"><p>{{ r.descripcion }}</p><p class="mt-1 text-xs text-slate-500">{{ r.grupo }} · {{ r.articulo|default:r.norma }}</p></td>
+        <td class="px-4 py-3 text-xs">{{ r.get_aplica_a_display }}{% if r.nivel_riesgo != 'todos' %}<br>{{ r.get_nivel_riesgo_display }}{% endif %}{% if r.sector %}<br>{{ r.sector }}{% endif %}</td>
+        <td class="px-4 py-3 text-xs">{% if r.ambito == 'sede' %}Por sede{% if r.organismo_paritario %}<br><span class="text-slate-500">{{ r.get_organismo_paritario_display }}</span>{% endif %}{% else %}Por empresa{% endif %}</td>
+        <td class="px-4 py-3 text-xs">{% if r.vigencia_meses %}{{ r.vigencia_meses }} meses{% else %}—{% endif %}</td>
+        <td class="px-4 py-3 text-right tabular-nums">{{ r.peso }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="px-4 py-10 text-center text-slate-500">El catálogo está vacío. Cárguelo con <code>python manage.py cargar_normativa</code> o importe un Excel.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if reglas %}
+<section class="mt-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+  <h2 class="mb-3 font-bold">Organismos paritarios por centro de trabajo</h2>
+  <ul class="space-y-1 text-sm">
+    {% for regla in reglas %}<li>{{ regla.pais }}: <strong>{{ regla.get_organismo_display }}</strong> desde {{ regla.minimo_trabajadores }} trabajador{{ regla.minimo_trabajadores|pluralize:"es" }}{% if regla.referencia %} <span class="text-slate-500">({{ regla.referencia }})</span>{% endif %}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

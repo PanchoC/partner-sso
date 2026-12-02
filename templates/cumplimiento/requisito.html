@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block titulo %}{{ c.requisito.codigo }} · {{ empresa.razon_social }}{% endblock %}
+{% block contenido %}
+{% with r=c.requisito %}
+
+<a href="{% url 'cumplimiento:matriz' empresa.pk %}" class="text-xs text-slate-500 hover:text-azul">← Matriz de {{ empresa.razon_social }}</a>
+
+{# ---------------- Encabezado del requisito ---------------- #}
+<section class="mt-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="min-w-0 flex-1">
+      <p class="text-xs font-bold uppercase tracking-widest text-azul">{{ r.grupo }}</p>
+      <h1 class="mt-1 text-xl font-bold sm:text-2xl"><span class="font-mono text-azul-osc">{{ r.codigo }}</span> · {{ r.descripcion }}</h1>
+      <p class="mt-2 text-sm text-slate-600">
+        <span class="font-semibold">{% if c.sede %}Sede: {{ c.sede.nombre }}{% else %}Toda la empresa{% endif %}</span>
+        · {{ r.norma }}{% if r.articulo %} · {{ r.articulo }}{% endif %}
+      </p>
+    </div>
+    <div class="text-right">
+      {% include "cumplimiento/_estado.html" %}
+      {% if c.fecha_evaluacion %}<p class="mt-1 text-xs text-slate-500">Evaluado el {{ c.fecha_evaluacion|date:"d/m/Y" }}{% if c.evaluado_por %} por {{ c.evaluado_por }}{% endif %}</p>{% endif %}
+      {% if c.vence_el %}<p class="text-xs {% if c.vencido %}font-semibold text-red-600{% elif c.por_vencer %}font-semibold text-amber-700{% else %}text-slate-500{% endif %}">{% if c.vencido %}Venció{% else %}Vence{% endif %} el {{ c.vence_el|date:"d/m/Y" }}</p>{% endif %}
+    </div>
+  </div>
+
+  {% if not r.validado %}
+  <p class="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 ring-1 ring-amber-200">Requisito <strong>pendiente de validación técnica</strong> en el catálogo normativo.</p>
+  {% endif %}
+
+  <dl class="mt-5 grid gap-4 border-t border-slate-100 pt-4 text-sm sm:grid-cols-3">
+    <div class="sm:col-span-2"><dt class="text-xs font-semibold text-slate-500">Evidencia esperada</dt><dd class="mt-1">{{ r.evidencia_esperada|default:"—" }}</dd></div>
+    <div><dt class="text-xs font-semibold text-slate-500">Vigencia</dt><dd class="mt-1">{% if r.vigencia_meses %}{{ r.vigencia_meses }} meses desde que se evalúa «Cumple»{% else %}No vence{% endif %}</dd></div>
+    {% if c.observaciones %}<div class="sm:col-span-2"><dt class="text-xs font-semibold text-slate-500">Observaciones</dt><dd class="mt-1 whitespace-pre-line">{{ c.observaciones }}</dd></div>{% endif %}
+    {% if c.justificacion %}<div class="sm:col-span-3"><dt class="text-xs font-semibold text-slate-500">Justificación de «No aplica»</dt><dd class="mt-1 whitespace-pre-line">{{ c.justificacion }}</dd></div>{% endif %}
+  </dl>
+</section>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-5">
+  <div class="space-y-6 lg:col-span-3">
+
+    {# ---------------- Evaluar ---------------- #}
+    {% if puede_editar %}
+    <section id="evaluar" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <h2 class="mb-4 text-lg font-bold">Registrar evaluación</h2>
+      <form method="post" action="{% url 'cumplimiento:evaluar' empresa.pk c.pk %}" class="space-y-4">
+        {% csrf_token %}
+        {% with f=form_evaluacion %}
+        {% if f.non_field_errors %}<div class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ f.non_field_errors|join:" " }}</div>{% endif %}
+        <fieldset>
+          <legend class="mb-2 text-xs font-semibold text-slate-600">Calificación *</legend>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
+            {% for opcion in f.calificacion %}
+              <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm has-[:checked]:border-azul has-[:checked]:bg-azul-claro">
+                {{ opcion.tag }}<span>{{ opcion.choice_label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          {% for e in f.calificacion.errors %}<p class="mt-1 text-xs text-red-600">{{ e }}</p>{% endfor %}
+        </fieldset>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label for="{{ f.fecha.id_for_label }}" class="mb-1 block text-xs font-semibold text-slate-600">{{ f.fecha.label }} *</label>
+            {{ f.fecha }}{% for e in f.fecha.errors %}<p class="mt-1 text-xs text-red-600">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="sm:col-span-2">
+            <label for="{{ f.observaciones.id_for_label }}" class="mb-1 block text-xs font-semibold text-slate-600">{{ f.observaciones.label }}</label>
+            {{ f.observaciones }}
+          </div>
+        </div>
+        <div>
+          <label for="{{ f.justificacion.id_for_label }}" class="mb-1 block text-xs font-semibold text-slate-600">{{ f.justificacion.label }}</label>
+          {{ f.justificacion }}{% for e in f.justificacion.errors %}<p class="mt-1 text-xs text-red-600">{{ e }}</p>{% endfor %}
+        </div>
+        {% endwith %}
+        <div class="flex justify-end">
+          <button class="rounded-full bg-azul px-6 py-2.5 text-sm font-semibold text-white hover:bg-azul-osc">Guardar evaluación</button>
+        </div>
+      </form>
+    </section>
+    {% endif %}
+
+    {# ---------------- Evidencias ---------------- #}
+    <section id="evidencias" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <h2 class="mb-4 text-lg font-bold">Evidencias</h2>
+      {% for e in evidencias %}
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 py-3 last:border-0">
+          <div class="min-w-0">
+            <a href="{% url 'cumplimiento:descargar_evidencia' empresa.pk e.pk %}" target="_blank" rel="noopener" class="block truncate font-medium text-azul hover:underline">{{ e.nombre_original }}</a>
+            <p class="text-xs text-slate-500">{% if e.descripcion %}{{ e.descripcion }} · {% endif %}{{ e.creado|date:"d/m/Y H:i" }}{% if e.cargado_por %} · {{ e.cargado_por }}{% endif %}</p>
+          </div>
+          <div class="flex shrink-0 items-center gap-3 text-xs">
+            <a href="{% url 'cumplimiento:descargar_evidencia' empresa.pk e.pk %}?descargar=1" class="text-azul hover:underline">Descargar</a>
+            {% if puede_editar %}
+            <form method="post" action="{% url 'cumplimiento:eliminar_evidencia' empresa.pk e.pk %}" onsubmit="return confirm('¿Eliminar la evidencia {{ e.nombre_original|escapejs }}?')">{% csrf_token %}
+              <button class="text-red-600 hover:underline">Eliminar</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-sm text-slate-500">Todavía no hay evidencias cargadas.</p>
+      {% endfor %}
+
+      {% if puede_cargar %}
+      <form method="post" enctype="multipart/form-data" action="{% url 'cumplimiento:subir_evidencia' empresa.pk c.pk %}" class="mt-4 grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-5 sm:items-end">
+        {% csrf_token %}
+        <div class="sm:col-span-2">
+          <label class="mb-1 block text-xs font-semibold text-slate-600" for="{{ form_evidencia.archivo.id_for_label }}">Archivo (PDF o imagen)</label>
+          {{ form_evidencia.archivo }}
+          {% for e in form_evidencia.archivo.errors %}<p class="mt-1 text-xs text-red-600">{{ e }}</p>{% endfor %}
+        </div>
+        <div class="sm:col-span-2">
+          <label class="mb-1 block text-xs font-semibold text-slate-600" for="{{ form_evidencia.descripcion.id_for_label }}">Descripción</label>
+          {{ form_evidencia.descripcion }}
+        </div>
+        <button class="rounded-full bg-azul px-4 py-2 text-sm font-semibold text-white hover:bg-azul-osc">Cargar</button>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="space-y-6 lg:col-span-2">
+    {# ---------------- Plan de acción ---------------- #}
+    <section id="planes" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <h2 class="mb-4 text-lg font-bold">Plan de acción</h2>
+      {% for p in planes %}
+        <div class="border-b border-slate-100 py-3 last:border-0 {% if p.estado == 'cerrado' %}opacity-60{% endif %}">
+          <p class="text-sm">{{ p.accion }}</p>
+          <p class="mt-1 text-xs text-slate-500">
+            {% if p.responsable %}{{ p.responsable }} · {% endif %}
+            {% if p.fecha_compromiso %}<span class="{% if p.atrasado %}font-semibold text-red-600{% endif %}">Compromiso {{ p.fecha_compromiso|date:"d/m/Y" }}{% if p.atrasado %} (atrasado){% endif %}</span> · {% endif %}
+            <span class="font-semibold">{{ p.get_estado_display }}</span>{% if p.fecha_cierre %} el {{ p.fecha_cierre|date:"d/m/Y" }}{% endif %}
+          </p>
+          {% if puede_editar and p.estado != 'cerrado' %}
+          <form method="post" action="{% url 'cumplimiento:estado_plan' empresa.pk p.pk %}" class="mt-2 flex gap-3 text-xs">
+            {% csrf_token %}
+            {% if p.estado == 'pendiente' %}<button name="estado" value="en_curso" class="text-azul hover:underline">Marcar en curso</button>{% endif %}
+            <button name="estado" value="cerrado" class="text-emerald-700 hover:underline">Cerrar</button>
+          </form>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="text-sm text-slate-500">Sin acciones registradas.</p>
+      {% endfor %}
+
+      {% if puede_editar %}
+      <form method="post" action="{% url 'cumplimiento:crear_plan' empresa.pk c.pk %}" class="mt-4 space-y-3 rounded-xl bg-slate-50 p-4">
+        {% csrf_token %}
+        {% with form=form_plan %}{% include "includes/formulario.html" with una_columna=True %}{% endwith %}
+        <div class="flex justify-end"><button class="rounded-full bg-azul px-4 py-2 text-sm font-semibold text-white hover:bg-azul-osc">Agregar acción</button></div>
+      </form>
+      {% endif %}
+    </section>
+
+    {# ---------------- Historial ---------------- #}
+    <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <h2 class="mb-4 text-lg font-bold">Historial de evaluaciones</h2>
+      <ol class="relative space-y-4 border-l border-slate-200 pl-5">
+        {% for ev in evaluaciones %}
+        <li>
+          <span class="absolute -left-[5px] mt-1.5 h-2.5 w-2.5 rounded-full" style="background-color: {{ ev.calificacion.color }}"></span>
+          <p class="text-sm font-semibold">{{ ev.calificacion.nombre }} <span class="font-normal text-slate-500">· {{ ev.fecha|date:"d/m/Y" }}</span></p>
+          {% if ev.observaciones %}<p class="text-xs text-slate-600">{{ ev.observaciones }}</p>{% endif %}
+          {% if ev.justificacion %}<p class="text-xs text-slate-600">Justificación: {{ ev.justificacion }}</p>{% endif %}
+          {% if ev.usuario %}<p class="text-[11px] text-slate-400">{{ ev.usuario }}</p>{% endif %}
+        </li>
+        {% empty %}
+        <li class="text-sm text-slate-500">Aún no se ha evaluado.</li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

@@ -31,9 +31,28 @@
 
 {% if not puede_editar %}
 <div class="mb-6 rounded-lg bg-azul-claro px-4 py-3 text-sm text-azul-osc ring-1 ring-azul/30">
-  Su acceso es de consulta. Próximamente verá aquí el cumplimiento legal, el cronograma y los reportes de su empresa.
+  Su acceso es de consulta. Aquí ve el cumplimiento legal de su empresa; próximamente también el cronograma y los reportes.
 </div>
 {% endif %}
+
+{# Resumen de cumplimiento legal #}
+<a href="{% url 'cumplimiento:matriz' empresa.pk %}" class="mb-6 flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:ring-azul sm:flex-row sm:items-center">
+  <div class="sm:w-56">
+    <p class="text-xs font-bold uppercase tracking-widest text-azul">Cumplimiento legal</p>
+    <p class="mt-1 text-4xl font-extrabold tabular-nums">{% if cumplimiento.porcentaje is not None %}{{ cumplimiento.porcentaje }}<span class="text-xl">%</span>{% else %}—{% endif %}</p>
+    <div class="mt-1">{% include "cumplimiento/_semaforo.html" with r=cumplimiento %}</div>
+  </div>
+  <div class="flex-1">
+    {% include "cumplimiento/_barra.html" with r=cumplimiento %}
+    <p class="mt-3 text-sm text-slate-600">
+      {{ cumplimiento.total }} requisito{{ cumplimiento.total|pluralize }} aplicable{{ cumplimiento.total|pluralize }} ·
+      {{ cumplimiento.evaluados }} evaluado{{ cumplimiento.evaluados|pluralize }}
+      {% if cumplimiento.vencidos %} · <span class="font-semibold text-red-600">{{ cumplimiento.vencidos }} vencido{{ cumplimiento.vencidos|pluralize }}</span>{% endif %}
+      {% if cumplimiento.por_vencer %} · <span class="font-semibold text-amber-700">{{ cumplimiento.por_vencer }} por vencer</span>{% endif %}
+    </p>
+  </div>
+  <span class="text-sm font-semibold text-azul">Ver matriz →</span>
+</a>
 
 <div class="grid gap-6 lg:grid-cols-3">
   {# Sedes #}

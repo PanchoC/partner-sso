@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block titulo %}Cumplimiento · {{ empresa.razon_social }}{% endblock %}
+{% block contenido %}
+{% with g=tablero.global %}
+
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <a href="{% url 'empresas:detalle' empresa.pk %}" class="text-xs text-slate-500 hover:text-azul">← {{ empresa.razon_social }}</a>
+    <p class="mt-1 text-xs font-bold uppercase tracking-widest text-azul">Matriz de cumplimiento legal</p>
+    <h1 class="text-2xl font-bold sm:text-3xl">{{ empresa.razon_social }}</h1>
+  </div>
+  {% if puede_editar %}
+  <form method="post" action="{% url 'cumplimiento:actualizar' empresa.pk %}">
+    {% csrf_token %}
+    <button class="rounded-full border border-azul px-4 py-2 text-sm font-semibold text-azul hover:bg-azul hover:text-white" title="Vuelve a calcular qué requisitos aplican según la empresa, sus sedes y el catálogo">Actualizar matriz</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if not g.total %}
+<div class="mb-6 rounded-lg bg-azul-claro px-4 py-3 text-sm text-azul-osc ring-1 ring-azul/30">
+  No hay requisitos aplicables a esta empresa. Verifique que el catálogo normativo de {{ empresa.pais }} esté cargado{% if puede_editar %} y pulse «Actualizar matriz»{% endif %}.
+</div>
+{% endif %}
+
+{% if sin_sedes %}
+<div class="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200">
+  La empresa no tiene sedes registradas, por eso no aparecen los requisitos que se evalúan por centro de trabajo.
+  {% if puede_editar %}<a href="{% url 'empresas:sede_crear' empresa.pk %}" class="font-semibold underline">Registrar la primera sede</a>.{% endif %}
+</div>
+{% endif %}
+
+{# ---------------- Tablero ---------------- #}
+<div class="mb-6 grid gap-4 lg:grid-cols-3">
+  <section class="rounded-2xl bg-tinta p-6 text-white" style="background-image:radial-gradient(circle at 90% 10%,rgba(0,159,227,.35),transparent 55%)">
+    <p class="text-sm text-slate-300">Cumplimiento global</p>
+    <p class="mt-2 text-5xl font-extrabold tabular-nums">{% if g.porcentaje is not None %}{{ g.porcentaje }}<span class="text-2xl font-bold">%</span>{% else %}—{% endif %}</p>
+    <div class="mt-3">{% include "cumplimiento/_semaforo.html" with r=g %}</div>
+    <div class="mt-5">{% include "cumplimiento/_barra.html" with r=g %}</div>
+    <dl class="mt-5 grid grid-cols-2 gap-3 border-t border-white/10 pt-4 text-sm">
+      <div><dt class="text-xs text-slate-400">Requisitos</dt><dd class="text-xl font-bold">{{ g.total }}</dd></div>
+      <div><dt class="text-xs text-slate-400">Evaluados</dt><dd class="text-xl font-bold">{{ g.evaluados }} <span class="text-sm font-normal text-slate-400">({{ g.avance_evaluacion }} %)</span></dd></div>
+      <div><dt class="text-xs text-slate-400">Vencidos</dt><dd class="text-xl font-bold {% if g.vencidos %}text-red-400{% endif %}">{{ g.vencidos }}</dd></div>
+      <div><dt class="text-xs text-slate-400">Por vencer</dt><dd class="text-xl font-bold {% if g.por_vencer %}text-amber-300{% endif %}">{{ g.por_vencer }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <h2 class="mb-3 font-bold">Por sede</h2>
+    {% for r in tablero.por_sede %}
+      <div class="py-2">
+        <div class="mb-1 flex items-center justify-between gap-2 text-sm">
+          <span class="truncate font-medium">{{ r.nombre }}</span>
+          <span class="whitespace-nowrap font-bold tabular-nums">{% if r.porcentaje is not None %}{{ r.porcentaje }} %{% else %}—{% endif %}</span>
+        </div>
+        {% include "cumplimiento/_barra.html" %}
+      </div>
+    {% empty %}
+      <p class="text-sm text-slate-500">Sin sedes registradas.</p>
+    {% endfor %}
+    <p class="mt-3 text-xs text-slate-400">Cada sede incluye sus requisitos propios y los que se evalúan a nivel de empresa.</p>
+  </section>
+
+  <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <h2 class="mb-3 font-bold">Por grupo de requisitos</h2>
+    {% for r in tablero.por_grupo %}
+      <div class="py-1.5">
+        <div class="mb-1 flex items-center justify-between gap-2 text-sm">
+          <span class="truncate">{{ r.nombre }}</span>
+          <span class="whitespace-nowrap font-semibold tabular-nums">{% if r.porcentaje is not None %}{{ r.porcentaje }} %{% else %}N/A{% endif %}</span>
+        </div>
+        {% include "cumplimiento/_barra.html" %}
+      </div>
+    {% empty %}
+      <p class="text-sm text-slate-500">No hay requisitos aplicables todavía.</p>
+    {% endfor %}
+  </section>
+</div>
+
+{% if tablero.por_norma|length > 1 %}
+<section class="mb-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+  <h2 class="mb-3 font-bold">Por norma</h2>
+  <div class="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
+    {% for r in tablero.por_norma %}
+      <div>
+        <div class="mb-1 flex justify-between gap-2 text-sm"><span class="truncate">{{ r.nombre }}</span><span class="font-semibold tabular-nums">{% if r.porcentaje is not None %}{{ r.porcentaje }} %{% else %}N/A{% endif %}</span></div>
+        {% include "cumplimiento/_barra.html" %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# ---------------- Filtros y detalle ---------------- #}
+<form class="mb-4 grid gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-4"
+      hx-get="{% url 'cumplimiento:matriz' empresa.pk %}" hx-target="#tabla-matriz" hx-trigger="input changed delay:300ms from:input, change from:select" hx-push-url="true">
+  <div>{{ filtros.q }}</div>
+  <div>{{ filtros.sede }}</div>
+  <div>{{ filtros.grupo }}</div>
+  <div>{{ filtros.estado }}</div>
+</form>
+
+<div id="tabla-matriz">{% include "cumplimiento/_tabla.html" %}</div>
+
+<p class="mt-6 text-xs text-slate-500">
+  Cálculo: Σ(valor × peso) ÷ Σ(100 × peso). Los requisitos «No aplica» se excluyen; los que están sin evaluar o vencidos cuentan como 0 %.
+</p>
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{# Estado de una fila de la matriz. Uso: {% include "cumplimiento/_estado.html" with c=fila %} #}
+{% if c.calificacion_id is None %}
+  <span class="inline-block whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">Sin evaluar</span>
+{% elif c.vencido %}
+  <span class="inline-block whitespace-nowrap rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white">Vencido</span>
+{% else %}
+  <span class="inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold text-white" style="background-color: {{ c.calificacion.color }}">{{ c.calificacion.nombre }}</span>
+{% endif %}
+{% if c.por_vencer %}<span class="mt-1 block whitespace-nowrap text-[11px] font-semibold text-amber-700">Vence {{ c.vence_el|date:"d/m/Y" }}</span>{% endif %}

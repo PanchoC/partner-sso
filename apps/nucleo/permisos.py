@@ -30,6 +30,18 @@ def puede_editar(usuario, empresa):
     return False
 
 
+def puede_cargar_evidencias(usuario, empresa):
+    """El personal que edita la empresa, o el cliente si la empresa lo tiene habilitado (fase futura)."""
+    if puede_editar(usuario, empresa):
+        return True
+    return bool(
+        usuario.is_authenticated
+        and usuario.es_cliente
+        and empresa.cliente_puede_cargar_evidencias
+        and puede_ver(usuario, empresa)
+    )
+
+
 class PersonalConsultoraRequeridoMixin(LoginRequiredMixin, UserPassesTestMixin):
     """Vistas exclusivas del personal de Grupo Partner Latam (superadmin y técnicos)."""
 

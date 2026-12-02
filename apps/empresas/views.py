@@ -8,6 +8,7 @@ from django.views.generic import CreateView, DeleteView, FormView, ListView, Tem
 
 from apps.cuentas.formularios import InvitacionForm
 from apps.cuentas.servicios import enviar_invitacion, invitar_usuario_cliente
+from apps.cumplimiento.servicios import calcular, filas_de, generar_matriz
 from apps.nucleo.permisos import (
     EmpresaEditableMixin,
     EmpresaVisibleMixin,
@@ -78,6 +79,7 @@ class EmpresaDetailView(EmpresaVisibleMixin, TemplateView):
             sedes=empresa.sedes.all(),
             contactos=empresa.contactos.all(),
             puede_editar=puede_editar(usuario, empresa),
+            cumplimiento=calcular(filas_de(empresa)),
             accesos=(
                 empresa.accesos.select_related("usuario").order_by("-activo", "usuario__email")
                 if usuario.es_personal_consultora
@@ -101,7 +103,9 @@ class EmpresaCreateView(PersonalConsultoraRequeridoMixin, CreateView):
         if self.request.user.es_tecnico and form.instance.tecnico_asignado is None:
             form.instance.tecnico_asignado = self.request.user
         messages.success(self.request, "Empresa registrada.")
-        return super().form_valid(form)
+        respuesta = super().form_valid(form)
+        generar_matriz(self.object)
+        return respuesta
 
     def get_success_url(self):
         return url_detalle(self.object)
@@ -126,7 +130,10 @@ class EmpresaUpdateView(EmpresaEditableMixin, UpdateView):
 
     def form_valid(self, form):
         messages.success(self.request, "Datos de la empresa actualizados.")
-        return super().form_valid(form)
+        respuesta = super().form_valid(form)
+        # La categoría, el riesgo o el sector pueden cambiar qué requisitos aplican.
+        generar_matriz(self.empresa)
+        return respuesta
 
     def get_success_url(self):
         return url_detalle(self.empresa)
@@ -165,7 +172,11 @@ class _SubrecursoFormMixin(_SubrecursoMixin):
     def form_valid(self, form):
         form.instance.empresa = self.empresa
         messages.success(self.request, self.mensaje)
-        return super().form_valid(form)
+        respuesta = super().form_valid(form)
+        if self.relacion == "sedes":
+            # Una sede nueva o con otro número de trabajadores cambia los requisitos por sede.
+            generar_matriz(self.empresa)
+        return respuesta
 
 
 class _SubrecursoEliminarMixin(_SubrecursoMixin):
@@ -173,7 +184,10 @@ class _SubrecursoEliminarMixin(_SubrecursoMixin):
 
     def form_valid(self, form):
         messages.success(self.request, self.mensaje)
-        return super().form_valid(form)
+        respuesta = super().form_valid(form)
+        if self.relacion == "sedes":
+            generar_matriz(self.empresa)
+        return respuesta
 
 
 class SedeCrearView(_SubrecursoFormMixin, CreateView):

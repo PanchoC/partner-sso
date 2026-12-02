@@ -1,0 +1,41 @@
+<p class="mb-3 text-sm text-slate-500">{{ total_filtrado }} requisito{{ total_filtrado|pluralize }}</p>
+
+{% for seccion in secciones %}
+<section class="mb-5 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+  <header class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3">
+    <h2 class="font-bold">{{ seccion.nombre }}</h2>
+    <div class="flex items-center gap-3 text-sm">
+      <span class="font-semibold tabular-nums">{% if seccion.porcentaje is not None %}{{ seccion.porcentaje }} %{% else %}N/A{% endif %}</span>
+      {% include "cumplimiento/_semaforo.html" with r=seccion %}
+    </div>
+  </header>
+  <ul class="divide-y divide-slate-100">
+    {% for c in seccion.filas %}
+    <li>
+      <a href="{% url 'cumplimiento:requisito' empresa.pk c.pk %}" class="flex flex-col gap-2 px-4 py-3 hover:bg-azul-claro/40 sm:flex-row sm:items-center sm:gap-4">
+        <div class="min-w-0 flex-1">
+          <p class="text-sm">
+            <span class="font-mono text-xs font-semibold text-azul-osc">{{ c.requisito.codigo }}</span>
+            {% if not c.requisito.validado %}<span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-800" title="Requisito pendiente de validación técnica">Por validar</span>{% endif %}
+          </p>
+          <p class="mt-0.5 text-sm text-slate-800">{{ c.requisito.descripcion }}</p>
+          <p class="mt-1 text-xs text-slate-500">
+            {% if c.sede %}<span class="font-medium text-slate-700">{{ c.sede.nombre }}</span> · {% else %}<span class="font-medium text-slate-700">Toda la empresa</span> · {% endif %}
+            {{ c.requisito.articulo|default:c.requisito.norma }}
+            {% if c.num_evidencias %} · {{ c.num_evidencias }} evidencia{{ c.num_evidencias|pluralize }}{% endif %}
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-3 sm:w-44 sm:flex-col sm:items-end sm:gap-1">
+          {% include "cumplimiento/_estado.html" %}
+          {% if c.fecha_evaluacion %}<span class="text-[11px] text-slate-400">Evaluado {{ c.fecha_evaluacion|date:"d/m/Y" }}</span>{% endif %}
+        </div>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% empty %}
+<div class="rounded-2xl bg-white p-10 text-center text-slate-500 shadow-sm ring-1 ring-slate-200">
+  No hay requisitos que coincidan con los filtros.
+</div>
+{% endfor %}

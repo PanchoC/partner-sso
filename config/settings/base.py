@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     "apps.nucleo",
     "apps.cuentas",
     "apps.empresas",
+    "apps.normativa",
+    "apps.cumplimiento",
 ]
 
 MIDDLEWARE = [
@@ -115,6 +117,11 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Las evidencias NUNCA se sirven como archivos públicos: se descargan a través de una vista
+# que verifica que el usuario pueda ver la empresa (ver apps/cumplimiento/views.py).
+EVIDENCIA_TAMANO_MAXIMO_MB = env.int("EVIDENCIA_TAMANO_MAXIMO_MB", default=10)
+# Días de anticipación para marcar un requisito "por vencer".
+DIAS_ALERTA_VENCIMIENTO = env.int("DIAS_ALERTA_VENCIMIENTO", default=30)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

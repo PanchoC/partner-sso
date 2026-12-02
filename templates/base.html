@@ -29,6 +29,7 @@
       {% if user.es_personal_consultora %}
         <a href="{% url 'empresas:lista' %}" class="text-sm text-slate-200 hover:text-azul">Empresas</a>
         <a href="{% url 'empresas:crear' %}" class="text-sm text-slate-200 hover:text-azul">Nueva empresa</a>
+        <a href="{% url 'normativa:catalogo' %}" class="text-sm text-slate-200 hover:text-azul">Catálogo normativo</a>
         {% if user.es_superadmin %}<a href="{% url 'admin:index' %}" class="text-sm text-slate-200 hover:text-azul">Configuración</a>{% endif %}
       {% endif %}
 

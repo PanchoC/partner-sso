@@ -7,18 +7,50 @@ gestión de Seguridad y Salud en el Trabajo (SST) de las empresas cliente.
 
 ---
 
-## Estado: Fase 1 (lista para revisión)
+## Estado: Fase 2 (lista para revisión)
 
 | Fase | Contenido | Estado |
 |---|---|---|
-| 1 | Estructura, Docker, autenticación, roles, aislamiento entre empresas y clientes con sedes | ✅ Esta entrega |
-| 2 | Catálogo normativo parametrizable, carga inicial (Decreto 255 / MDT-2024-196) y matriz de cumplimiento | Pendiente |
+| 1 | Estructura, Docker, autenticación, roles, aislamiento entre empresas y clientes con sedes | ✅ Entregada |
+| 2 | Catálogo normativo parametrizable, carga inicial (Decreto 255 / MDT-2024-196) y matriz de cumplimiento | ✅ Esta entrega |
 | 3 | Plantillas, cronograma, Gantt y alertas | Pendiente |
 | 4 | Dashboards y reportes PDF/Excel | Pendiente |
 | 5 | Integración con la venta en línea del Plan Integral | Pendiente |
 | 6 | Campos personalizados, Metabase, despliegue en la nube y seguridad | Pendiente |
 
-### Qué incluye la Fase 1
+### Qué incluye la Fase 2
+
+- **Catálogo normativo parametrizable**: normas, grupos y requisitos se editan en el administrador
+  (Configuración → Catálogo normativo) sin tocar código. Cada requisito define a quién aplica
+  (1 a 10 / más de 10 trabajadores, nivel de riesgo, sector), si se evalúa **por empresa o por sede**,
+  si es solo para sedes con delegado o comité, su **vigencia en meses**, la evidencia esperada y su **peso**.
+- **Carga inicial de Ecuador** (`datos/normativa_ec.json`): 17 requisitos del Decreto Ejecutivo 255,
+  el Acuerdo MDT-2024-196, el Código del Trabajo y la Decisión 584, con artículos tomados de la
+  Lista de Verificación SST del Ministerio del Trabajo. **Todos quedan «Pendiente de validación técnica»**;
+  los artículos no confirmados dicen «por validar».
+- **Umbrales de organismos paritarios** por país en el catálogo (Ecuador: participación directa
+  desde 1, delegado desde 10, comité desde 50 trabajadores por sede).
+- **Importación y exportación Excel** del catálogo, con listas desplegables. La importación es
+  «todo o nada» e indica la fila de cada error.
+- **Matriz de cumplimiento por sede**: se genera sola al crear o editar una empresa o una sede, y con
+  el botón «Actualizar matriz». Si un requisito deja de aplicar no se borra: se desactiva con su historial.
+- **Escala editable**: Cumple 100 · Cumple parcialmente 80 · Por mejorar 50 · No cumple 0 · No aplica
+  (excluido, exige justificación). **Semáforo editable** con los mismos rangos.
+- **Evaluación con historial**, cálculo de **vencimientos** y alertas «por vencer» (30 días, configurable).
+- **Evidencias** (PDF o imagen, máx. 10 MB) guardadas con nombre aleatorio y descargables **solo** a
+  través de la plataforma, verificando el acceso a la empresa. `/media/` no se publica.
+- **Planes de acción** por requisito con responsable, fecha compromiso y estado.
+- **Tablero**: cumplimiento global, por sede, por grupo y por norma; filtros por sede, grupo y estado.
+- El cliente ve su porcentaje, la matriz y descarga evidencias, **sin poder modificar nada**.
+
+### Cómo se calcula el cumplimiento
+
+- Porcentaje = Σ(valor × peso) ÷ Σ(100 × peso), sobre los requisitos que aplican.
+- «No aplica» se excluye del cálculo.
+- **Sin evaluar o vencido cuenta como 0 %**: la falta de evidencia vigente no se considera cumplimiento.
+- El porcentaje de cada sede incluye sus requisitos propios y los que se evalúan a nivel de empresa.
+
+### Qué incluía la Fase 1
 
 - **Ingreso con correo y contraseña**, bloqueo durante 1 hora tras 5 intentos fallidos
   y recuperación de contraseña por correo.
@@ -87,6 +119,15 @@ Para crear su propio superadministrador:
 
 ### Recorrido sugerido para revisar la fase
 
+**Fase 2**
+1. Como **técnico**, abra «Catálogo normativo»: verá los 17 requisitos pendientes de validación y
+   podrá exportarlos a Excel.
+2. Abra «Constructora Andina» → «Ver matriz»: 40 % global, por sede, por grupo y por norma.
+3. Abra un requisito «Sin evaluar», califíquelo, cargue un PDF y agregue un plan de acción:
+   el porcentaje se recalcula.
+4. Como **gerente**, revise la misma matriz en modo consulta y descargue la evidencia.
+
+**Fase 1**
 1. Ingrese como **técnico**. Abra "Constructora Andina":
    - Tiene 2 sedes que suman 102 trabajadores, así que su categoría es "Más de 10".
    - Una de las sedes requiere delegado y la otra, comité.
@@ -98,7 +139,15 @@ Para crear su propio superadministrador:
    - Solo ve sus 2 empresas, con selector, y sin botones de edición.
    - Si cambia el número de la URL a otra empresa, recibe 404.
 
-### Verificación realizada (30/11/2026)
+### Verificación de la Fase 2 (01/12/2026)
+
+- **83 pruebas automatizadas** aprobadas (40 de la Fase 1 y 43 nuevas): aplicabilidad, generación
+  idempotente, cálculo ponderado, vencimientos, justificación de «No aplica», aislamiento de matrices y
+  evidencias entre empresas, solo lectura del cliente, tipos y tamaño de archivo, importación Excel.
+- **Recorrido en navegador** con técnico y gerente: catálogo, exportación, matriz, filtros, evaluación,
+  evidencia, plan de acción, recálculo del porcentaje, solo lectura y vista en celular.
+
+### Verificación de la Fase 1 (30/11/2026)
 
 - **40 pruebas automatizadas** aprobadas con las migraciones reales.
 - **Recorrido en navegador** con los tres roles: 24 verificaciones aprobadas.
@@ -136,20 +185,21 @@ config/               Configuración (settings por entorno, URLs, Celery)
 apps/nucleo/          Catálogos (países, sectores), permisos, empresa activa, estado del servicio
 apps/cuentas/         Usuarios, roles, accesos, invitaciones, ingreso y contraseñas
 apps/empresas/        Empresas cliente, sedes y contactos
+apps/normativa/       Catálogo normativo, reglas paritarias, importación/exportación Excel
+apps/cumplimiento/    Escala, semáforo, matriz, evaluaciones, evidencias y planes de acción
+datos/                Carga inicial del catálogo de Ecuador (JSON editable)
 templates/            Pantallas con la línea gráfica de Grupo Partner Latam
 tests/                Pruebas automatizadas (pytest)
 ```
 
 ## Decisiones registradas
 
-- **Escala de calificación del cumplimiento** (se implementa en la Fase 2, con valores editables):
-  - Cada requisito se califica con uno de estos estados: Cumple = 100, Cumple parcialmente = 80,
-    Por mejorar = 50, No cumple = 0.
-  - Los requisitos marcados "No aplica" se excluyen del cálculo.
-  - El porcentaje global se presenta con un semáforo de rangos.
+- **Escala de calificación**: Cumple 100, Cumple parcialmente 80, Por mejorar 50, No cumple 0 y
+  No aplica (excluido). Semáforo con los mismos rangos. Ambos editables en el administrador.
 - **El cumplimiento se evalúa por sede** y se consolida por empresa.
-- **Los umbrales de organismo paritario** (10 y 50 trabajadores) están en el código por ahora.
-  En la Fase 2 pasan al catálogo normativo para que puedan editarse sin programar.
+- **Sin evaluar o vencido cuenta como 0 %** (criterio conservador).
+- **Umbrales de organismo paritario** en el catálogo por país; si un país no tiene reglas, se usan
+  los del Decreto 255 de Ecuador.
 - **Autenticación en dos pasos para administradores:** se incorpora en la Fase 6
   (endurecimiento de seguridad).
 - **Tailwind compilado y HTMX incluidos** en el proyecto desde la Fase 1. Así la plataforma

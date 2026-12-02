@@ -1,0 +1,6 @@
+{% load l10n %}{# Barra de porcentaje. Uso: {% include "cumplimiento/_barra.html" with r=resumen %} #}
+<div class="h-2 w-full overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ r.porcentaje|default:0|unlocalize }}">
+  {% if r.porcentaje is not None %}
+  <div class="h-full rounded-full" style="width: {{ r.porcentaje|unlocalize }}%; background-color: {{ r.semaforo.color|default:'#9D9D9C' }}"></div>
+  {% endif %}
+</div>

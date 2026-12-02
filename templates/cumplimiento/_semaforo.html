@@ -1,0 +1,6 @@
+{# Etiqueta del semáforo. Uso: {% include "cumplimiento/_semaforo.html" with r=resumen %} #}
+{% if r.semaforo %}
+<span class="inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold text-white" style="background-color: {{ r.semaforo.color }}">{{ r.semaforo.nombre }}</span>
+{% else %}
+<span class="inline-block whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-500">Sin datos</span>
+{% endif %}
