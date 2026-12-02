@@ -14,5 +14,7 @@ COPY . .
 RUN sed -i 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh
 
 EXPOSE 8000
-ENTRYPOINT ["/app/entrypoint.sh"]
+# Se invoca con sh para no depender del permiso de ejecución del archivo montado
+# (en Mac/Linux la carpeta del proyecto se monta sobre /app).
+ENTRYPOINT ["sh", "/app/entrypoint.sh"]
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
