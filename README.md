@@ -141,7 +141,7 @@ Para crear su propio superadministrador:
 
 ### Verificación de la Fase 2 (01/12/2026)
 
-- **83 pruebas automatizadas** aprobadas (40 de la Fase 1 y 43 nuevas): aplicabilidad, generación
+- **86 pruebas automatizadas** aprobadas (40 de la Fase 1 y 46 nuevas, incluido el bloqueo por intentos fallidos): aplicabilidad, generación
   idempotente, cálculo ponderado, vencimientos, justificación de «No aplica», aislamiento de matrices y
   evidencias entre empresas, solo lectura del cliente, tipos y tamaño de archivo, importación Excel.
 - **Recorrido en navegador** con técnico y gerente: catálogo, exportación, matriz, filtros, evaluación,

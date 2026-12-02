@@ -104,6 +104,10 @@ LOGOUT_REDIRECT_URL = "cuentas:login"
 AXES_FAILURE_LIMIT = env.int("AXES_FAILURE_LIMIT", default=5)
 AXES_COOLOFF_TIME = 1  # horas
 AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+# El formulario de ingreso envía el correo en el campo "username". Sin esta línea django-axes
+# lo busca en "email" (el USERNAME_FIELD del modelo), registra los fallos sin usuario y el
+# bloqueo nunca coincide con el siguiente intento: con la clave correcta se podía entrar.
+AXES_USERNAME_FORM_FIELD = "username"
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_TEMPLATE = "cuentas/bloqueado.html"
 
