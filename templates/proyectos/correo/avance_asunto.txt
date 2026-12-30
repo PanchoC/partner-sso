@@ -1,0 +1,1 @@
+Avance de su proyecto de Seguridad y Salud: {{ proyecto.nombre }} ({{ publicado.avance_real }} %)

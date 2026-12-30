@@ -1,0 +1,5 @@
+{% load l10n %}{# Barra doble: avance real (azul) sobre la marca del avance planificado. Uso: with av=avance #}
+<div class="relative h-3 w-full overflow-hidden rounded-full bg-slate-200" title="Real {{ av.real }} % · Planificado {{ av.planificado }} %">
+  <div class="h-full rounded-full {% if av.diferencia < -10 %}bg-red-500{% elif av.diferencia < 0 %}bg-amber-500{% else %}bg-azul{% endif %}" style="width: {{ av.real|unlocalize }}%"></div>
+  <div class="absolute inset-y-0 w-0.5 bg-tinta" style="left: {{ av.planificado|unlocalize }}%"></div>
+</div>

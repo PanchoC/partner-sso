@@ -1,0 +1,22 @@
+{% autoescape off %}Hola {{ tecnico.first_name|default:tecnico.email }}:
+
+Este es su resumen de seguimiento al {{ hoy|date:"d/m/Y" }}.
+{% if atrasadas %}
+ACTIVIDADES ATRASADAS ({{ atrasadas|length }})
+{% for a in atrasadas %}- {{ a.proyecto.empresa.razon_social }} · {{ a.nombre }} · debía terminar el {{ a.fecha_fin|date:"d/m/Y" }} · avance {{ a.avance }} %
+  {{ sitio }}{% url 'proyectos:actividad' a.proyecto.empresa_id a.proyecto_id a.pk %}
+{% endfor %}{% endif %}{% if por_vencer %}
+ACTIVIDADES QUE VENCEN EN LOS PRÓXIMOS {{ dias_actividad }} DÍAS ({{ por_vencer|length }})
+{% for a in por_vencer %}- {{ a.proyecto.empresa.razon_social }} · {{ a.nombre }} · vence el {{ a.fecha_fin|date:"d/m/Y" }} · avance {{ a.avance }} %
+  {{ sitio }}{% url 'proyectos:actividad' a.proyecto.empresa_id a.proyecto_id a.pk %}
+{% endfor %}{% endif %}{% if requisitos_vencidos %}
+REQUISITOS LEGALES VENCIDOS ({{ requisitos_vencidos|length }})
+{% for c in requisitos_vencidos %}- {{ c.empresa.razon_social }}{% if c.sede %} · {{ c.sede.nombre }}{% endif %} · {{ c.requisito.codigo }} {{ c.requisito.descripcion|truncatechars:80 }} · venció el {{ c.vence_el|date:"d/m/Y" }}
+  {{ sitio }}{% url 'cumplimiento:requisito' c.empresa_id c.pk %}
+{% endfor %}{% endif %}{% if requisitos_por_vencer %}
+REQUISITOS LEGALES POR VENCER ({{ requisitos_por_vencer|length }})
+{% for c in requisitos_por_vencer %}- {{ c.empresa.razon_social }}{% if c.sede %} · {{ c.sede.nombre }}{% endif %} · {{ c.requisito.codigo }} {{ c.requisito.descripcion|truncatechars:80 }} · vence el {{ c.vence_el|date:"d/m/Y" }}
+  {{ sitio }}{% url 'cumplimiento:requisito' c.empresa_id c.pk %}
+{% endfor %}{% endif %}
+Partner SSO · Grupo Partner Latam
+{% endautoescape %}

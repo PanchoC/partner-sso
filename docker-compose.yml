@@ -49,6 +49,17 @@ services:
       - web
       - redis
 
+  # Programa las tareas periódicas (resumen diario de alertas a los técnicos).
+  beat:
+    build: .
+    env_file: .env
+    command: sh -c "mkdir -p .celerybeat && celery -A config beat -l info"
+    volumes:
+      - .:/app
+    depends_on:
+      - web
+      - redis
+
   metabase:
     image: metabase/metabase
     profiles: ["metabase"]

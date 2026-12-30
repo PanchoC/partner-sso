@@ -31,7 +31,7 @@
 
 {% if not puede_editar %}
 <div class="mb-6 rounded-lg bg-azul-claro px-4 py-3 text-sm text-azul-osc ring-1 ring-azul/30">
-  Su acceso es de consulta. Aquí ve el cumplimiento legal de su empresa; próximamente también el cronograma y los reportes.
+  Su acceso es de consulta. Aquí ve el cumplimiento legal y el cronograma de su empresa; próximamente también los reportes.
 </div>
 {% endif %}
 
@@ -53,6 +53,23 @@
   </div>
   <span class="text-sm font-semibold text-azul">Ver matriz →</span>
 </a>
+
+{# Cronogramas en curso #}
+<section class="mb-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+  <div class="mb-3 flex items-center justify-between">
+    <p class="text-xs font-bold uppercase tracking-widest text-azul">Cronograma de implementación</p>
+    <a href="{% url 'proyectos:lista' empresa.pk %}" class="text-sm font-semibold text-azul hover:underline">{% if puede_editar %}Gestionar proyectos{% else %}Ver proyectos{% endif %} →</a>
+  </div>
+  {% for p, av in proyectos %}
+    <a href="{% url 'proyectos:detalle' empresa.pk p.pk %}" class="flex flex-col gap-2 border-t border-slate-100 py-3 first:border-0 hover:text-azul sm:flex-row sm:items-center sm:gap-6">
+      <span class="font-semibold sm:w-72">{{ p.nombre }}</span>
+      <span class="flex-1">{% include "proyectos/_avance.html" with av=av %}</span>
+      <span class="text-sm text-slate-600 sm:w-64"><strong class="text-slate-900">{{ av.real }} %</strong> real · {{ av.planificado }} % planificado{% if av.atrasadas %} · <span class="font-semibold text-red-600">{{ av.atrasadas }} atrasada{{ av.atrasadas|pluralize }}</span>{% endif %}</span>
+    </a>
+  {% empty %}
+    <p class="text-sm text-slate-500">No hay proyectos en curso.</p>
+  {% endfor %}
+</section>
 
 <div class="grid gap-6 lg:grid-cols-3">
   {# Sedes #}

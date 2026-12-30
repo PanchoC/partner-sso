@@ -9,6 +9,7 @@ from django.views.generic import CreateView, DeleteView, FormView, ListView, Tem
 from apps.cuentas.formularios import InvitacionForm
 from apps.cuentas.servicios import enviar_invitacion, invitar_usuario_cliente
 from apps.cumplimiento.servicios import calcular, filas_de, generar_matriz
+from apps.proyectos.servicios import calcular_avance
 from apps.nucleo.permisos import (
     EmpresaEditableMixin,
     EmpresaVisibleMixin,
@@ -80,6 +81,10 @@ class EmpresaDetailView(EmpresaVisibleMixin, TemplateView):
             contactos=empresa.contactos.all(),
             puede_editar=puede_editar(usuario, empresa),
             cumplimiento=calcular(filas_de(empresa)),
+            proyectos=[
+                (p, calcular_avance(p.actividades.all()))
+                for p in empresa.proyectos.exclude(estado="finalizado")[:3]
+            ],
             accesos=(
                 empresa.accesos.select_related("usuario").order_by("-activo", "usuario__email")
                 if usuario.es_personal_consultora

@@ -1,0 +1,47 @@
+{% load l10n %}
+{% if gantt %}
+<section class="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+  {# El diagrama se desplaza horizontalmente dentro de su caja en pantallas pequeñas. #}
+  <div class="overflow-x-auto">
+    <div class="min-w-[760px]">
+      <div class="flex border-b border-slate-200 text-xs text-slate-500">
+        <div class="w-64 shrink-0 px-4 py-2 font-semibold">Actividad</div>
+        <div class="relative mr-4 h-8 flex-1">
+          {% for m in gantt.meses %}
+            <div class="absolute inset-y-0 border-l border-slate-200 px-1.5 py-2 capitalize" style="left: {{ m.izquierda|unlocalize }}%; width: {{ m.ancho|unlocalize }}%">{{ m.fecha|date:"M Y" }}</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% regroup gantt.filas by actividad.fase as por_fase %}
+      {% for grupo in por_fase %}
+        <div class="border-b border-slate-100 bg-slate-50 px-4 py-1.5 text-xs font-bold text-slate-700">{{ grupo.grouper|default:"Sin fase" }}</div>
+        {% for f in grupo.list %}
+        <div class="flex items-center border-b border-slate-100 last:border-0 hover:bg-azul-claro/30">
+          <a href="{% url 'proyectos:actividad' empresa.pk proyecto.pk f.actividad.pk %}" class="w-64 shrink-0 truncate px-4 py-2 text-sm hover:text-azul" title="{{ f.actividad.nombre }}">{{ f.actividad.nombre }}</a>
+          <div class="relative mr-4 h-9 flex-1">
+            {% for m in gantt.meses %}<div class="absolute inset-y-0 border-l border-slate-100" style="left: {{ m.izquierda|unlocalize }}%"></div>{% endfor %}
+            {% if gantt.hoy is not None %}<div class="absolute inset-y-0 z-10 w-0.5 bg-red-500/70" style="left: {{ gantt.hoy|unlocalize }}%"></div>{% endif %}
+            <div class="absolute top-2 h-5 overflow-hidden rounded
+              {% if f.estado == 'completada' %}bg-emerald-200{% elif f.estado == 'atrasada' %}bg-red-200{% elif f.estado == 'en_curso' %}bg-azul/30{% else %}bg-slate-200{% endif %}"
+              style="left: {{ f.izquierda|unlocalize }}%; width: {{ f.ancho|unlocalize }}%"
+              title="{{ f.actividad.nombre }}: {{ f.actividad.fecha_inicio|date:'d/m/Y' }} → {{ f.actividad.fecha_fin|date:'d/m/Y' }} · {{ f.actividad.avance }} %">
+              <div class="h-full {% if f.estado == 'completada' %}bg-emerald-600{% elif f.estado == 'atrasada' %}bg-red-600{% else %}bg-azul{% endif %}" style="width: {{ f.actividad.avance|unlocalize }}%"></div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+  <div class="flex flex-wrap gap-4 border-t border-slate-100 px-4 py-3 text-xs text-slate-600">
+    <span class="flex items-center gap-1.5"><span class="h-3 w-5 rounded bg-azul"></span>Avance</span>
+    <span class="flex items-center gap-1.5"><span class="h-3 w-5 rounded bg-emerald-600"></span>Completada</span>
+    <span class="flex items-center gap-1.5"><span class="h-3 w-5 rounded bg-red-600"></span>Atrasada</span>
+    <span class="flex items-center gap-1.5"><span class="h-3 w-5 rounded bg-slate-200"></span>Pendiente</span>
+    {% if gantt.hoy is not None %}<span class="flex items-center gap-1.5"><span class="h-3 w-0.5 bg-red-500"></span>Hoy</span>{% endif %}
+  </div>
+</section>
+{% else %}
+<div class="rounded-2xl bg-white p-10 text-center text-slate-500 shadow-sm ring-1 ring-slate-200">No hay actividades para dibujar.</div>
+{% endif %}

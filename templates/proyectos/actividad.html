@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block titulo %}{{ a.nombre }} · {{ proyecto.nombre }}{% endblock %}
+{% block contenido %}
+<a href="{% url 'proyectos:detalle' empresa.pk proyecto.pk %}#actividad-{{ a.pk }}" class="text-xs text-slate-500 hover:text-azul">← {{ proyecto.nombre }}</a>
+
+<section class="mt-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="min-w-0 flex-1">
+      <p class="text-xs font-bold uppercase tracking-widest text-azul">{{ a.fase|default:"Actividad" }}</p>
+      <h1 class="mt-1 text-xl font-bold sm:text-2xl">{{ a.nombre }}</h1>
+      <p class="mt-2 text-sm text-slate-600">{{ a.fecha_inicio|date:"d/m/Y" }} → {{ a.fecha_fin|date:"d/m/Y" }} ({{ a.duracion_dias }} día{{ a.duracion_dias|pluralize }}) · {{ a.get_responsable_display }}{% if a.responsable_detalle %}: {{ a.responsable_detalle }}{% endif %}</p>
+    </div>
+    <div class="text-right">
+      {% include "proyectos/_estado_actividad.html" with estado=a.estado %}
+      <p class="mt-2 text-3xl font-extrabold tabular-nums">{{ a.avance }}%</p>
+      <p class="text-xs text-slate-500">planificado a hoy: {{ planificado }}%</p>
+    </div>
+  </div>
+  <div class="mt-4 h-2.5 overflow-hidden rounded-full bg-slate-200"><div class="h-full rounded-full bg-azul" style="width: {{ a.avance|unlocalize }}%"></div></div>
+  {% if a.descripcion %}<p class="mt-4 whitespace-pre-line text-sm text-slate-700">{{ a.descripcion }}</p>{% endif %}
+  {% if a.requisito %}
+  <p class="mt-4 rounded-lg bg-azul-claro px-3 py-2 text-sm text-azul-osc ring-1 ring-azul/30">
+    Atiende el requisito <span class="font-mono font-semibold">{{ a.requisito.codigo }}</span>: {{ a.requisito.descripcion }}
+    {% if requisito_fila %}<a href="{% url 'cumplimiento:requisito' empresa.pk requisito_fila.pk %}" class="ml-1 font-semibold underline">Ver en la matriz</a>{% endif %}
+  </p>
+  {% endif %}
+</section>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-5">
+  <div class="space-y-6 lg:col-span-3">
+    {% if puede_editar %}
+    <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <h2 class="mb-4 text-lg font-bold">Editar actividad</h2>
+      <form method="post" action="{% url 'proyectos:actividad_editar' empresa.pk proyecto.pk a.pk %}">
+        {% csrf_token %}
+        {% include "includes/formulario.html" %}
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <button form="eliminar-actividad" class="text-sm text-red-600 hover:underline">Eliminar actividad</button>
+          <button class="rounded-full bg-azul px-6 py-2.5 text-sm font-semibold text-white hover:bg-azul-osc">Guardar</button>
+        </div>
+      </form>
+      <form id="eliminar-actividad" method="post" action="{% url 'proyectos:actividad_eliminar' empresa.pk proyecto.pk a.pk %}" onsubmit="return confirm('¿Eliminar esta actividad del cronograma?')">{% csrf_token %}</form>
+    </section>
+    {% endif %}
+
+    <section id="adjuntos" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <h2 class="mb-4 text-lg font-bold">Archivos</h2>
+      {% for adj in adjuntos %}
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 py-2 last:border-0">
+          <a href="{% url 'proyectos:descargar_adjunto' empresa.pk adj.pk %}" target="_blank" rel="noopener" class="truncate text-sm font-medium text-azul hover:underline">{{ adj.nombre_original }}</a>
+          <span class="shrink-0 text-xs text-slate-500">{{ adj.creado|date:"d/m/Y" }}</span>
+        </div>
+      {% empty %}
+        <p class="text-sm text-slate-500">Sin archivos.</p>
+      {% endfor %}
+      {% if form_adjunto %}
+      <form method="post" enctype="multipart/form-data" action="{% url 'proyectos:actividad_adjuntar' empresa.pk proyecto.pk a.pk %}" class="mt-4 flex flex-wrap items-end gap-3 rounded-xl bg-slate-50 p-4">
+        {% csrf_token %}
+        <div class="min-w-0 flex-1">
+          <label class="mb-1 block text-xs font-semibold text-slate-600" for="{{ form_adjunto.archivo.id_for_label }}">PDF o imagen</label>
+          {{ form_adjunto.archivo }}
+          {% for e in form_adjunto.archivo.errors %}<p class="mt-1 text-xs text-red-600">{{ e }}</p>{% endfor %}
+        </div>
+        <button class="rounded-full bg-azul px-4 py-2 text-sm font-semibold text-white hover:bg-azul-osc">Adjuntar</button>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+
+  <section id="comentarios" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 lg:col-span-2">
+    <h2 class="mb-4 text-lg font-bold">Comentarios</h2>
+    {% for c in comentarios %}
+      <div class="border-b border-slate-100 py-3 last:border-0">
+        <p class="whitespace-pre-line text-sm">{{ c.texto }}</p>
+        <p class="mt-1 text-xs text-slate-500">{{ c.autor|default:"—" }} · {{ c.creado|date:"d/m/Y H:i" }}</p>
+      </div>
+    {% empty %}
+      <p class="text-sm text-slate-500">Sin comentarios.</p>
+    {% endfor %}
+    {% if form_comentario %}
+    <form method="post" action="{% url 'proyectos:actividad_comentar' empresa.pk proyecto.pk a.pk %}" class="mt-4 space-y-3">
+      {% csrf_token %}
+      {% with form=form_comentario %}{% include "includes/formulario.html" with una_columna=True %}{% endwith %}
+      <div class="flex justify-end"><button class="rounded-full bg-azul px-4 py-2 text-sm font-semibold text-white hover:bg-azul-osc">Comentar</button></div>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

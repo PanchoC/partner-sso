@@ -5,6 +5,7 @@ Todos los valores sensibles se leen de variables de entorno (archivo .env).
 from pathlib import Path
 
 import environ
+from celery.schedules import crontab
 from django.contrib.messages import constants as mensajes
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -39,6 +40,7 @@ INSTALLED_APPS = [
     "apps.empresas",
     "apps.normativa",
     "apps.cumplimiento",
+    "apps.proyectos",
 ]
 
 MIDDLEWARE = [
@@ -126,6 +128,8 @@ MEDIA_ROOT = BASE_DIR / "media"
 EVIDENCIA_TAMANO_MAXIMO_MB = env.int("EVIDENCIA_TAMANO_MAXIMO_MB", default=10)
 # Días de anticipación para marcar un requisito "por vencer".
 DIAS_ALERTA_VENCIMIENTO = env.int("DIAS_ALERTA_VENCIMIENTO", default=30)
+# Días de anticipación para avisar al técnico de una actividad del cronograma por vencer.
+DIAS_ALERTA_ACTIVIDADES = env.int("DIAS_ALERTA_ACTIVIDADES", default=3)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -135,6 +139,16 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Grupo Partner Latam <no-
 
 CELERY_BROKER_URL = env("REDIS_URL", default="redis://localhost:6379/0")
 CELERY_TIMEZONE = TIME_ZONE
+# Resumen diario de alertas a cada técnico (lunes a viernes, hora de Ecuador).
+CELERY_BEAT_SCHEDULE = {
+    "alertas-diarias": {
+        "task": "proyectos.enviar_alertas_diarias",
+        "schedule": crontab(
+            hour=env.int("ALERTAS_HORA", default=7), minute=env.int("ALERTAS_MINUTO", default=15), day_of_week="1-5"
+        ),
+    },
+}
+CELERY_BEAT_SCHEDULE_FILENAME = str(BASE_DIR / ".celerybeat" / "programacion")
 
 MESSAGE_TAGS = {
     mensajes.DEBUG: "info",

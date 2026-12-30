@@ -18,3 +18,8 @@ class EstiloFormMixin:
                 widget.attrs.setdefault("class", CLASE_CASILLA)
             else:
                 widget.attrs["class"] = f"{widget.attrs.get('class', '')} {CLASE_CAMPO}".strip()
+
+
+def selector_fecha():
+    """El <input type="date"> del navegador solo acepta AAAA-MM-DD, sin importar el idioma."""
+    return forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")

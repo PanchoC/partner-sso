@@ -11,6 +11,8 @@ if [ "$PREPARAR_BD" = "1" ]; then
   python manage.py cargar_catalogos
   echo ">> Cargando el catálogo normativo de Ecuador (solo agrega lo que falta)..."
   python manage.py cargar_normativa
+  echo ">> Cargando las plantillas de proyecto (solo agrega lo que falta)..."
+  python manage.py cargar_plantillas
   python manage.py collectstatic --noinput >/dev/null
 fi
 

@@ -1,0 +1,17 @@
+{% autoescape off %}Estimado/a cliente de {{ proyecto.empresa.razon_social }}:
+
+Su técnico de Grupo Partner Latam publicó un nuevo avance del proyecto «{{ proyecto.nombre }}».
+
+Avance real: {{ publicado.avance_real }} %
+Avance planificado a la fecha: {{ publicado.avance_planificado }} %
+Actividades completadas: {{ avance.completadas }} de {{ avance.total }}{% if avance.atrasadas %}
+Actividades atrasadas: {{ avance.atrasadas }}{% endif %}
+
+{{ publicado.resumen }}
+
+Vea el cronograma completo en la plataforma:
+{{ enlace }}
+
+Grupo Partner Latam
+Seguridad, Salud y Ambiente
+{% endautoescape %}

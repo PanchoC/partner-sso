@@ -1,14 +1,9 @@
 from django import forms
 from django.utils import timezone
 
-from apps.nucleo.formularios import EstiloFormMixin
+from apps.nucleo.formularios import EstiloFormMixin, selector_fecha
 
 from .models import Evidencia, NivelCalificacion, PlanAccion
-
-
-def selector_fecha():
-    """El <input type="date"> del navegador solo acepta AAAA-MM-DD, sin importar el idioma."""
-    return forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 
 
 class EvaluacionForm(EstiloFormMixin, forms.Form):

@@ -7,18 +7,43 @@ gestión de Seguridad y Salud en el Trabajo (SST) de las empresas cliente.
 
 ---
 
-## Estado: Fase 2 (lista para revisión)
+## Estado: Fase 3 (lista para revisión)
 
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Estructura, Docker, autenticación, roles, aislamiento entre empresas y clientes con sedes | ✅ Entregada |
-| 2 | Catálogo normativo parametrizable, carga inicial (Decreto 255 / MDT-2024-196) y matriz de cumplimiento | ✅ Esta entrega |
-| 3 | Plantillas, cronograma, Gantt y alertas | Pendiente |
+| 2 | Catálogo normativo parametrizable, carga inicial (Decreto 255 / MDT-2024-196) y matriz de cumplimiento | ✅ Entregada |
+| 3 | Plantillas, cronograma, Gantt y alertas | ✅ Esta entrega |
 | 4 | Dashboards y reportes PDF/Excel | Pendiente |
 | 5 | Integración con la venta en línea del Plan Integral | Pendiente |
 | 6 | Campos personalizados, Metabase, despliegue en la nube y seguridad | Pendiente |
 
-### Qué incluye la Fase 2
+### Qué incluye la Fase 3
+
+- **Plantillas de proyecto editables** (Configuración → Plantillas de proyecto) por plan y tamaño de
+  empresa: fases, actividades, día de inicio, duración, responsable y requisito legal vinculado.
+  Carga inicial (`datos/plantillas_proyecto.json`): Plan Integral (13 días), Outsourcing SSO
+  (implementación de 90 días) y Documentación estándar (28 días).
+- **Proyectos generados desde la plantilla** a partir de una fecha de inicio. Las actividades de
+  requisitos que no aplican a la empresa (por ejemplo, el comité paritario si ninguna sede lo
+  requiere) no se crean.
+- **Cronograma** por fases con estado calculado (pendiente, en curso, atrasada, completada),
+  avance por actividad con botones rápidos (50 % / completada), edición de fechas y responsable,
+  comentarios y archivos adjuntos con descarga protegida.
+- **Avance real vs planificado**, ponderado por la duración de cada actividad, con la diferencia en
+  puntos; también por fase.
+- **Diagrama de Gantt** con meses, línea de hoy, avance dentro de cada barra y filtros por estado.
+  En celular se desplaza dentro de su caja.
+- **Publicar avance al cliente**: el técnico escribe un resumen; queda en «Novedades del proyecto» y
+  se envía por correo a los usuarios activos del cliente (uno por uno, sin mostrar las demás
+  direcciones).
+- **Alertas diarias al técnico** (lunes a viernes, 07:15 hora de Ecuador, configurable): un solo
+  correo con sus actividades atrasadas, las que vencen en 3 días y los requisitos legales vencidos o
+  por vencer. Las programa el nuevo servicio `beat` (Celery Beat); también se pueden enviar a mano
+  con `python manage.py enviar_alertas`.
+- La ficha de la empresa muestra el cronograma en curso; el cliente lo consulta sin poder modificarlo.
+
+### Qué incluía la Fase 2
 
 - **Catálogo normativo parametrizable**: normas, grupos y requisitos se editan en el administrador
   (Configuración → Catálogo normativo) sin tocar código. Cada requisito define a quién aplica
@@ -106,7 +131,7 @@ Después de levantar la plataforma, tendrá disponible:
 |---|---|
 | http://localhost:8000 | La plataforma |
 | http://localhost:8000/admin | Configuración (solo superadministrador) |
-| http://localhost:8025 | Bandeja de correos de prueba (Mailpit): aquí llegan las invitaciones |
+| http://localhost:8025 | Bandeja de correos de prueba (Mailpit): invitaciones, avances y alertas |
 
 **Usuarios de demostración.** Todos usan la contraseña `Demo-Partner-2026`.
 
@@ -118,6 +143,14 @@ Para crear su propio superadministrador:
 `docker compose exec web python manage.py createsuperuser`
 
 ### Recorrido sugerido para revisar la fase
+
+**Fase 3**
+1. Como **técnico**, abra Constructora Andina → «Cronograma de implementación»: 17 actividades,
+   avance real contra planificado y 3 atrasadas. Pase a la vista **Gantt**.
+2. Marque una actividad como completada (✓) y vea subir el avance. Abra otra, comente y adjunte un PDF.
+3. Publique un avance al cliente y revise el correo en http://localhost:8025.
+4. Ejecute `docker compose exec web python manage.py enviar_alertas` y revise el resumen en Mailpit.
+5. Como **gerente**, consulte el mismo cronograma y la novedad publicada.
 
 **Fase 2**
 1. Como **técnico**, abra «Catálogo normativo»: verá los 17 requisitos pendientes de validación y
@@ -138,6 +171,14 @@ Para crear su propio superadministrador:
 5. Ingrese como **gerente**:
    - Solo ve sus 2 empresas, con selector, y sin botones de edición.
    - Si cambia el número de la URL a otra empresa, recibe 404.
+
+### Verificación de la Fase 3 (29/12/2026)
+
+- **110 pruebas automatizadas** aprobadas en SQLite y en PostgreSQL 16 (24 nuevas): generación desde
+  plantilla, estados, avance ponderado, Gantt, alertas por técnico, aislamiento, solo lectura,
+  publicación de avances y adjuntos.
+- **Recorrido en navegador** (26 verificaciones) con técnico y gerente, incluida la vista en celular.
+- La imagen de Docker se construye en GitHub Actions en cada cambio.
 
 ### Verificación de la Fase 2 (01/12/2026)
 
@@ -187,6 +228,7 @@ apps/cuentas/         Usuarios, roles, accesos, invitaciones, ingreso y contrase
 apps/empresas/        Empresas cliente, sedes y contactos
 apps/normativa/       Catálogo normativo, reglas paritarias, importación/exportación Excel
 apps/cumplimiento/    Escala, semáforo, matriz, evaluaciones, evidencias y planes de acción
+apps/proyectos/       Plantillas, cronogramas, Gantt, avances publicados y alertas
 datos/                Carga inicial del catálogo de Ecuador (JSON editable)
 templates/            Pantallas con la línea gráfica de Grupo Partner Latam
 tests/                Pruebas automatizadas (pytest)

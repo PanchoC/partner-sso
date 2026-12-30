@@ -1,0 +1,58 @@
+{
+  "_nota": "Plantillas iniciales de cronograma. Son editables en Configuración → Plantillas de proyecto. Los requisitos se vinculan por código del catálogo de Ecuador; si un requisito no aplica a la empresa, su actividad no se crea. Duraciones en días calendario.",
+  "plantillas": [
+    {
+      "nombre": "Plan Integral (1 a 10 trabajadores)",
+      "plan": "plan_integral",
+      "categoria": "1-10",
+      "descripcion": "Elaboración, firma y registro del Plan de Prevención de Riesgos Laborales para microempresas.",
+      "actividades": [
+        {"fase": "Inicio", "nombre": "Recepción y revisión de los datos de la empresa", "dia_inicio": 0, "duracion_dias": 2, "responsable": "conjunto"},
+        {"fase": "Diagnóstico", "nombre": "Identificación de peligros y evaluación de riesgos", "dia_inicio": 2, "duracion_dias": 3, "responsable": "tecnico", "requisito": "EC-RIE-01"},
+        {"fase": "Documentación", "nombre": "Elaboración del Plan de Prevención de Riesgos Laborales", "dia_inicio": 5, "duracion_dias": 4, "responsable": "tecnico", "requisito": "EC-DOC-01"},
+        {"fase": "Documentación", "nombre": "Política de SST firmada y socializada", "dia_inicio": 7, "duracion_dias": 3, "responsable": "conjunto", "requisito": "EC-POL-01"},
+        {"fase": "Registro", "nombre": "Firma del plan (técnico y representante legal) y registro en el SUT", "dia_inicio": 9, "duracion_dias": 3, "responsable": "conjunto", "requisito": "EC-DOC-01"},
+        {"fase": "Registro", "nombre": "Designación y registro del monitor de seguridad e higiene", "dia_inicio": 9, "duracion_dias": 3, "responsable": "cliente", "requisito": "EC-RES-01"},
+        {"fase": "Cierre", "nombre": "Entrega del plan firmado al cliente", "dia_inicio": 12, "duracion_dias": 1, "responsable": "tecnico"}
+      ]
+    },
+    {
+      "nombre": "Outsourcing SSO: implementación inicial (90 días)",
+      "plan": "outsourcing",
+      "categoria": "",
+      "descripcion": "Implementación del sistema de gestión de SST en los primeros tres meses del servicio mensual.",
+      "actividades": [
+        {"fase": "1. Diagnóstico", "nombre": "Auditoría inicial de cumplimiento legal", "dia_inicio": 0, "duracion_dias": 7, "responsable": "tecnico"},
+        {"fase": "1. Diagnóstico", "nombre": "Identificación de peligros y evaluación de riesgos por sede", "dia_inicio": 5, "duracion_dias": 14, "responsable": "tecnico", "requisito": "EC-RIE-01"},
+        {"fase": "2. Planificación", "nombre": "Política de SST aprobada y socializada", "dia_inicio": 14, "duracion_dias": 7, "responsable": "conjunto", "requisito": "EC-POL-01"},
+        {"fase": "2. Planificación", "nombre": "Registro del técnico de seguridad en el SUT", "dia_inicio": 14, "duracion_dias": 7, "responsable": "tecnico", "requisito": "EC-RES-02"},
+        {"fase": "2. Planificación", "nombre": "Registro del profesional médico ocupacional (si aplica)", "dia_inicio": 14, "duracion_dias": 10, "responsable": "cliente", "requisito": "EC-RES-03"},
+        {"fase": "2. Planificación", "nombre": "Elaboración del Reglamento de Higiene y Seguridad", "dia_inicio": 21, "duracion_dias": 21, "responsable": "tecnico", "requisito": "EC-DOC-02"},
+        {"fase": "3. Implementación", "nombre": "Elección y registro del delegado de SST", "dia_inicio": 21, "duracion_dias": 14, "responsable": "conjunto", "requisito": "EC-PAR-02"},
+        {"fase": "3. Implementación", "nombre": "Conformación y registro del comité paritario", "dia_inicio": 21, "duracion_dias": 21, "responsable": "conjunto", "requisito": "EC-PAR-03"},
+        {"fase": "3. Implementación", "nombre": "Aprobación y registro del Reglamento de Higiene y Seguridad", "dia_inicio": 42, "duracion_dias": 30, "responsable": "tecnico", "requisito": "EC-DOC-02"},
+        {"fase": "3. Implementación", "nombre": "Programa de prevención de riesgos psicosociales", "dia_inicio": 35, "duracion_dias": 21, "responsable": "tecnico", "requisito": "EC-PRO-01"},
+        {"fase": "3. Implementación", "nombre": "Programa de prevención del uso de alcohol, tabaco y drogas", "dia_inicio": 35, "duracion_dias": 21, "responsable": "tecnico", "requisito": "EC-PRO-02"},
+        {"fase": "3. Implementación", "nombre": "Plan de emergencia y simulacro por sede", "dia_inicio": 42, "duracion_dias": 28, "responsable": "conjunto", "requisito": "EC-RIE-02"},
+        {"fase": "3. Implementación", "nombre": "Plan anual de capacitación e inducción", "dia_inicio": 42, "duracion_dias": 14, "responsable": "tecnico", "requisito": "EC-RIE-03"},
+        {"fase": "3. Implementación", "nombre": "Matriz y registros de entrega de EPP", "dia_inicio": 49, "duracion_dias": 14, "responsable": "conjunto", "requisito": "EC-RIE-04"},
+        {"fase": "3. Implementación", "nombre": "Programa de vigilancia de la salud (exámenes ocupacionales)", "dia_inicio": 49, "duracion_dias": 28, "responsable": "cliente", "requisito": "EC-SAL-01"},
+        {"fase": "3. Implementación", "nombre": "Procedimiento de reporte e investigación de accidentes", "dia_inicio": 56, "duracion_dias": 14, "responsable": "tecnico", "requisito": "EC-SAL-02"},
+        {"fase": "4. Seguimiento", "nombre": "Auditoría de cierre e informe ejecutivo para gerencia", "dia_inicio": 80, "duracion_dias": 10, "responsable": "tecnico"}
+      ]
+    },
+    {
+      "nombre": "Documentación estándar (más de 10 trabajadores)",
+      "plan": "documentacion",
+      "categoria": "mas-10",
+      "descripcion": "Paquete documental para empresas con equipo interno de SST.",
+      "actividades": [
+        {"fase": "Diagnóstico", "nombre": "Levantamiento de información y riesgos por sede", "dia_inicio": 0, "duracion_dias": 10, "responsable": "conjunto", "requisito": "EC-RIE-01"},
+        {"fase": "Documentación", "nombre": "Reglamento de Higiene y Seguridad", "dia_inicio": 7, "duracion_dias": 15, "responsable": "tecnico", "requisito": "EC-DOC-02"},
+        {"fase": "Documentación", "nombre": "Plan de emergencia y contingencia por sede", "dia_inicio": 10, "duracion_dias": 12, "responsable": "tecnico", "requisito": "EC-RIE-02"},
+        {"fase": "Documentación", "nombre": "Procedimientos, registros y formatos del sistema", "dia_inicio": 15, "duracion_dias": 10, "responsable": "tecnico"},
+        {"fase": "Cierre", "nombre": "Entrega y capacitación al equipo interno", "dia_inicio": 25, "duracion_dias": 3, "responsable": "conjunto", "requisito": "EC-RIE-03"}
+      ]
+    }
+  ]
+}

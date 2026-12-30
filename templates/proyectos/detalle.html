@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block titulo %}{{ proyecto.nombre }} · {{ empresa.razon_social }}{% endblock %}
+{% block contenido %}
+
+<div class="mb-4">
+  <a href="{% url 'proyectos:lista' empresa.pk %}" class="text-xs text-slate-500 hover:text-azul">← Proyectos de {{ empresa.razon_social }}</a>
+</div>
+
+{# ---------------- Encabezado y avance ---------------- #}
+<section class="mb-6 rounded-2xl bg-tinta p-6 text-white sm:p-8" style="background-image:radial-gradient(circle at 90% 10%,rgba(0,159,227,.35),transparent 55%)">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-widest text-azul">Cronograma · {{ proyecto.get_estado_display }}</p>
+      <h1 class="mt-1 text-2xl font-bold sm:text-3xl">{{ proyecto.nombre }}</h1>
+      <p class="mt-1 text-sm text-slate-300">{{ proyecto.fecha_inicio|date:"d/m/Y" }}{% if avance.fecha_fin %} → {{ avance.fecha_fin|date:"d/m/Y" }}{% endif %}</p>
+    </div>
+    {% if puede_editar %}
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'proyectos:actividad_crear' empresa.pk proyecto.pk %}" class="rounded-full border border-white/40 px-4 py-2 text-sm hover:bg-white hover:text-tinta">+ Actividad</a>
+      <a href="{% url 'proyectos:editar' empresa.pk proyecto.pk %}" class="rounded-full border border-white/40 px-4 py-2 text-sm hover:bg-white hover:text-tinta">Editar</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="mt-6 grid gap-6 sm:grid-cols-3">
+    <div>
+      <p class="text-sm text-slate-300">Avance real</p>
+      <p class="text-5xl font-extrabold tabular-nums">{{ avance.real }}<span class="text-2xl">%</span></p>
+    </div>
+    <div>
+      <p class="text-sm text-slate-300">Planificado a hoy</p>
+      <p class="text-5xl font-extrabold tabular-nums text-slate-300">{{ avance.planificado }}<span class="text-2xl">%</span></p>
+    </div>
+    <div>
+      <p class="text-sm text-slate-300">Diferencia</p>
+      <p class="text-5xl font-extrabold tabular-nums {% if avance.diferencia < -10 %}text-red-400{% elif avance.diferencia < 0 %}text-amber-300{% else %}text-emerald-300{% endif %}">{% if avance.diferencia > 0 %}+{% endif %}{{ avance.diferencia }}<span class="text-2xl"> pts</span></p>
+    </div>
+  </div>
+  <div class="mt-5">{% include "proyectos/_avance.html" with av=avance %}</div>
+  <p class="mt-2 text-xs text-slate-400">La línea oscura marca dónde debería estar el proyecto hoy. Avance ponderado por la duración de cada actividad.</p>
+
+  <dl class="mt-5 grid grid-cols-2 gap-3 border-t border-white/10 pt-4 text-sm sm:grid-cols-4">
+    <div><dt class="text-xs text-slate-400">Completadas</dt><dd class="text-xl font-bold">{{ avance.completadas }} / {{ avance.total }}</dd></div>
+    <div><dt class="text-xs text-slate-400">En curso</dt><dd class="text-xl font-bold">{{ avance.en_curso }}</dd></div>
+    <div><dt class="text-xs text-slate-400">Pendientes</dt><dd class="text-xl font-bold">{{ avance.pendientes }}</dd></div>
+    <div><dt class="text-xs text-slate-400">Atrasadas</dt><dd class="text-xl font-bold {% if avance.atrasadas %}text-red-400{% endif %}">{{ avance.atrasadas }}</dd></div>
+  </dl>
+</section>
+
+{# ---------------- Controles de vista ---------------- #}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <div class="inline-flex rounded-full bg-white p-1 shadow-sm ring-1 ring-slate-200 text-sm">
+    <a href="?vista=lista{% if estado %}&estado={{ estado }}{% endif %}" class="rounded-full px-4 py-1.5 {% if vista == 'lista' %}bg-azul font-semibold text-white{% else %}text-slate-600 hover:text-azul{% endif %}">Lista</a>
+    <a href="?vista=gantt{% if estado %}&estado={{ estado }}{% endif %}" class="rounded-full px-4 py-1.5 {% if vista == 'gantt' %}bg-azul font-semibold text-white{% else %}text-slate-600 hover:text-azul{% endif %}">Gantt</a>
+  </div>
+  <div class="flex flex-wrap gap-1 text-xs">
+    <a href="?vista={{ vista }}" class="rounded-full px-3 py-1 {% if not estado %}bg-tinta text-white{% else %}bg-white text-slate-600 ring-1 ring-slate-200{% endif %}">Todas</a>
+    {% for valor, nombre in estados %}
+      <a href="?vista={{ vista }}&estado={{ valor }}" class="rounded-full px-3 py-1 {% if estado == valor %}bg-tinta text-white{% else %}bg-white text-slate-600 ring-1 ring-slate-200{% endif %}">{{ nombre }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+{% if vista == 'gantt' %}
+  {% include "proyectos/_gantt.html" %}
+{% else %}
+  {% for nombre, av_fase, lista in fases %}
+  <section class="mb-5 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-4 py-3">
+      <h2 class="font-bold">{{ nombre }}</h2>
+      <div class="flex w-48 items-center gap-2 text-xs"><div class="flex-1">{% include "proyectos/_avance.html" with av=av_fase %}</div><span class="font-semibold tabular-nums">{{ av_fase.real }} %</span></div>
+    </header>
+    <ul class="divide-y divide-slate-100">
+      {% for a in lista %}
+      <li id="actividad-{{ a.pk }}" class="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center">
+        <a href="{% url 'proyectos:actividad' empresa.pk proyecto.pk a.pk %}" class="min-w-0 flex-1 hover:text-azul">
+          <p class="text-sm font-medium">{{ a.nombre }}</p>
+          <p class="mt-0.5 text-xs text-slate-500">
+            {{ a.fecha_inicio|date:"d/m" }} → {{ a.fecha_fin|date:"d/m/Y" }} · {{ a.get_responsable_display }}{% if a.responsable_detalle %} ({{ a.responsable_detalle }}){% endif %}
+            {% if a.requisito %} · <span class="font-mono text-azul-osc">{{ a.requisito.codigo }}</span>{% endif %}
+          </p>
+        </a>
+        <div class="flex shrink-0 items-center gap-3">
+          {% include "proyectos/_estado_actividad.html" with estado=a.estado %}
+          <div class="flex w-28 items-center gap-2"><div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-200"><div class="h-full rounded-full bg-azul" style="width: {{ a.avance|unlocalize }}%"></div></div><span class="w-9 text-right text-xs font-semibold tabular-nums">{{ a.avance }}%</span></div>
+          {% if puede_editar and a.avance < 100 %}
+          <form method="post" action="{% url 'proyectos:actividad_avance' empresa.pk proyecto.pk a.pk %}" class="flex gap-1">
+            {% csrf_token %}
+            {% if a.avance < 50 %}<button name="avance" value="50" class="rounded-full border border-slate-300 px-2 py-0.5 text-[11px] hover:border-azul hover:text-azul" title="Marcar 50 %">50%</button>{% endif %}
+            <button name="avance" value="100" class="rounded-full border border-emerald-600 px-2 py-0.5 text-[11px] text-emerald-700 hover:bg-emerald-600 hover:text-white" title="Marcar como completada">✓</button>
+          </form>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% empty %}
+  <div class="rounded-2xl bg-white p-10 text-center text-slate-500 shadow-sm ring-1 ring-slate-200">No hay actividades{% if estado %} con ese estado{% endif %}.</div>
+  {% endfor %}
+{% endif %}
+
+{# ---------------- Novedades publicadas ---------------- #}
+<div class="mt-8 grid gap-6 {% if puede_editar %}lg:grid-cols-2{% endif %}">
+  <section id="novedades" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <h2 class="mb-4 text-lg font-bold">Novedades del proyecto</h2>
+    {% for n in publicados %}
+      <article class="border-b border-slate-100 py-3 last:border-0">
+        <p class="text-xs text-slate-500">{{ n.creado|date:"d/m/Y H:i" }}{% if n.publicado_por %} · {{ n.publicado_por }}{% endif %} · avance {{ n.avance_real }} % (planificado {{ n.avance_planificado }} %)</p>
+        <p class="mt-1 whitespace-pre-line text-sm">{{ n.resumen }}</p>
+      </article>
+    {% empty %}
+      <p class="text-sm text-slate-500">Aún no se han publicado avances.</p>
+    {% endfor %}
+  </section>
+
+  {% if puede_editar %}
+  <section id="publicar" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <h2 class="mb-1 text-lg font-bold">Publicar avance al cliente</h2>
+    <p class="mb-4 text-sm text-slate-500">Se guarda con el avance de hoy ({{ avance.real }} %) y se envía por correo a los usuarios activos de {{ empresa.razon_social }}.</p>
+    <form method="post" action="{% url 'proyectos:publicar' empresa.pk proyecto.pk %}" class="space-y-4">
+      {% csrf_token %}
+      {% with form=form_publicar %}{% include "includes/formulario.html" with una_columna=True %}{% endwith %}
+      <div class="flex justify-end"><button class="rounded-full bg-azul px-5 py-2.5 text-sm font-semibold text-white hover:bg-azul-osc">Publicar y notificar</button></div>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -10,6 +10,8 @@ from django.utils import timezone
 from apps.cuentas.models import AccesoEmpresa, Usuario
 from apps.cumplimiento.models import NivelCalificacion
 from apps.cumplimiento.servicios import generar_matriz, registrar_evaluacion
+from apps.proyectos.models import PlantillaProyecto
+from apps.proyectos.servicios import crear_desde_plantilla
 from apps.empresas.models import CentroTrabajo, Contacto, Empresa
 from apps.nucleo.models import Pais, Sector
 
@@ -24,6 +26,7 @@ class Command(BaseCommand):
             raise CommandError("Este comando solo puede usarse en desarrollo (DEBUG=True).")
         call_command("cargar_catalogos")
         call_command("cargar_normativa")
+        call_command("cargar_plantillas")
 
         def usuario(email, rol, nombre, apellido, **extra):
             obj, creado = Usuario.objects.get_or_create(
@@ -110,6 +113,24 @@ class Command(BaseCommand):
                     justificacion="La empresa tiene menos de 100 trabajadores y no es de riesgo alto." if nivel == "no-aplica" else "",
                     fecha=hoy - timedelta(days=dias),
                 )
+
+        # Cronogramas de ejemplo: uno en curso con atrasos y uno casi terminado.
+        if not constructora.proyectos.exists():
+            plantilla = PlantillaProyecto.objects.get(plan=Empresa.Plan.OUTSOURCING)
+            proyecto, _ = crear_desde_plantilla(empresa=constructora, plantilla=plantilla, fecha_inicio=hoy - timedelta(days=45))
+            for actividad in proyecto.actividades.all():
+                dias_desde_inicio = (hoy - actividad.fecha_inicio).days
+                if actividad.fecha_fin < hoy - timedelta(days=5):
+                    actividad.avance = 100 if actividad.pk % 3 else 60  # algunas quedan atrasadas
+                elif dias_desde_inicio > 0:
+                    actividad.avance = 30
+                actividad.save()
+        if not panaderia.proyectos.exists():
+            plantilla = PlantillaProyecto.objects.get(plan=Empresa.Plan.PLAN_INTEGRAL)
+            proyecto, _ = crear_desde_plantilla(empresa=panaderia, plantilla=plantilla, fecha_inicio=hoy - timedelta(days=8))
+            for actividad in proyecto.actividades.filter(fecha_fin__lt=hoy):
+                actividad.avance = 100
+                actividad.save()
 
         self.stdout.write(self.style.SUCCESS("Datos de demostración listos."))
         self.stdout.write(f"Contraseña de todos los usuarios demo: {CLAVE_DEMO}")

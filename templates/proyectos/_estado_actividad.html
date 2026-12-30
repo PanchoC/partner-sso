@@ -1,0 +1,6 @@
+{# Etiqueta de estado de una actividad. Uso: {% include "proyectos/_estado_actividad.html" with estado=... %} #}
+<span class="inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold
+  {% if estado == 'completada' %}bg-emerald-50 text-emerald-700
+  {% elif estado == 'atrasada' %}bg-red-600 text-white
+  {% elif estado == 'en_curso' %}bg-azul-claro text-azul-osc
+  {% else %}bg-slate-100 text-slate-600{% endif %}">{% if estado == 'completada' %}Completada{% elif estado == 'atrasada' %}Atrasada{% elif estado == 'en_curso' %}En curso{% else %}Pendiente{% endif %}</span>
