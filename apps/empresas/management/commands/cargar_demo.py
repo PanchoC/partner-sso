@@ -92,27 +92,38 @@ class Command(BaseCommand):
             generar_matriz(e)
         niveles = {n.codigo: n for n in NivelCalificacion.objects.all()}
         hoy = timezone.localdate()
+        # Historial: evaluaciones anteriores (más antiguas primero) y luego el estado actual.
+        # Las del historial no cambian el resultado final, solo dibujan la tendencia mensual.
         ejemplos = [
+            ("EC-DOC-02", None, "por-mejorar", 400, "Reglamento en elaboración."),
+            ("EC-RES-02", None, "no-cumple", 380, "Sin técnico registrado."),
+            ("EC-PAR-02", "Matriz Quito", "cumple", 700, "Delegado elegido y registrado."),
             ("EC-DOC-02", None, "cumple", 300, "Reglamento aprobado por el Ministerio del Trabajo."),
-            ("EC-POL-01", None, "cumple-parcialmente", 20, "Falta socializar en la obra de Guayaquil."),
             ("EC-RES-02", None, "cumple", 350, "Técnico registrado en el SUT."),
-            ("EC-RES-03", None, "no-aplica", 30, ""),
-            ("EC-PRO-01", None, "por-mejorar", 15, "Programa elaborado, sin registro en el SUT."),
-            ("EC-PRO-02", None, "no-cumple", 15, ""),
+            ("EC-POL-01", None, "no-cumple", 240, "Sin política firmada."),
+            ("EC-RIE-01", "Matriz Quito", "por-mejorar", 200, "Matriz desactualizada."),
+            ("EC-PRO-01", None, "no-cumple", 150, "Sin programa."),
+            ("EC-RIE-01", "Obra Guayaquil", "no-cumple", 120, "Obra sin matriz de riesgos."),
+            ("EC-POL-01", None, "por-mejorar", 90, "Política firmada, sin socializar."),
             ("EC-RIE-01", "Matriz Quito", "cumple", 40, "Matriz actualizada."),
             ("EC-RIE-01", "Obra Guayaquil", "por-mejorar", 40, "Faltan puestos de la obra nueva."),
-            ("EC-PAR-02", "Matriz Quito", "cumple", 700, "Delegado elegido y registrado."),
+            ("EC-RES-03", None, "no-aplica", 30, ""),
+            ("EC-POL-01", None, "cumple-parcialmente", 20, "Falta socializar en la obra de Guayaquil."),
+            ("EC-PRO-01", None, "por-mejorar", 15, "Programa elaborado, sin registro en el SUT."),
+            ("EC-PRO-02", None, "no-cumple", 15, ""),
             ("EC-PAR-03", "Obra Guayaquil", "no-cumple", 10, "Comité sin conformar."),
         ]
-        for codigo, sede, nivel, dias, obs in ejemplos:
-            fila = constructora.cumplimientos.filter(requisito__codigo=codigo, sede__nombre=sede).first() if sede else \
-                constructora.cumplimientos.filter(requisito__codigo=codigo, sede__isnull=True).first()
-            if fila and fila.calificacion_id is None:
-                registrar_evaluacion(
-                    fila, calificacion=niveles[nivel], usuario=tecnico, observaciones=obs,
-                    justificacion="La empresa tiene menos de 100 trabajadores y no es de riesgo alto." if nivel == "no-aplica" else "",
-                    fecha=hoy - timedelta(days=dias),
-                )
+        if not constructora.cumplimientos.filter(evaluaciones__isnull=False).exists():
+            for codigo, sede, nivel, dias, obs in sorted(ejemplos, key=lambda e: -e[3]):
+                filtro = {"sede__nombre": sede} if sede else {"sede__isnull": True}
+                fila = constructora.cumplimientos.filter(requisito__codigo=codigo, **filtro).first()
+                if fila:
+                    registrar_evaluacion(
+                        fila, calificacion=niveles[nivel], usuario=tecnico, observaciones=obs,
+                        justificacion="La empresa tiene menos de 100 trabajadores y no es de riesgo alto."
+                        if nivel == "no-aplica" else "",
+                        fecha=hoy - timedelta(days=dias),
+                    )
 
         # Cronogramas de ejemplo: uno en curso con atrasos y uno casi terminado.
         if not constructora.proyectos.exists():
@@ -131,6 +142,13 @@ class Command(BaseCommand):
             for actividad in proyecto.actividades.filter(fecha_fin__lt=hoy):
                 actividad.avance = 100
                 actividad.save()
+
+        # Un informe ejecutivo publicado del mes anterior, para que el cliente vea uno.
+        from apps.reportes.models import Reporte
+        from apps.reportes.servicios import generar, mes_anterior, publicar
+
+        if not constructora.reportes.exists():
+            publicar(generar(constructora, Reporte.Tipo.EJECUTIVO, mes_anterior(hoy), usuario=tecnico))
 
         self.stdout.write(self.style.SUCCESS("Datos de demostración listos."))
         self.stdout.write(f"Contraseña de todos los usuarios demo: {CLAVE_DEMO}")

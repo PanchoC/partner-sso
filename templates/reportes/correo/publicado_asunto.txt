@@ -1,0 +1,1 @@
+Nuevo informe disponible: {{ reporte.get_tipo_display }} · {{ nombre_periodo }}

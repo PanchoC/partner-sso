@@ -85,14 +85,14 @@ def test_grupo_empresarial_cambia_de_empresa(client, escenario):
     respuesta = client.post(reverse("nucleo:seleccionar_empresa"), {"empresa": escenario.empresa_b.pk})
     assert respuesta.status_code == 302
     assert client.session["empresa_activa_id"] == escenario.empresa_b.pk
-    assert client.get(reverse("nucleo:inicio")).url == detalle(escenario.empresa_b)
+    assert client.get(reverse("nucleo:inicio")).url == reverse("tableros:empresa", args=[escenario.empresa_b.pk])
 
 
 def test_inicio_lleva_al_cliente_a_su_empresa(client, escenario):
     client.force_login(escenario.cliente_a)
     respuesta = client.get(reverse("nucleo:inicio"))
     assert respuesta.status_code == 302
-    assert respuesta.url == detalle(escenario.empresa_a)
+    assert respuesta.url == reverse("tableros:empresa", args=[escenario.empresa_a.pk])
 
 
 def test_anonimo_es_enviado_al_ingreso(client, escenario):

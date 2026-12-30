@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     "apps.normativa",
     "apps.cumplimiento",
     "apps.proyectos",
+    "apps.tableros",
+    "apps.reportes",
 ]
 
 MIDDLEWARE = [
@@ -148,6 +150,14 @@ CELERY_BEAT_SCHEDULE = {
         ),
     },
 }
+CELERY_BEAT_SCHEDULE["informes-mensuales"] = {
+    # Día 1 de cada mes: informe ejecutivo del mes anterior para cada empresa activa.
+    "task": "reportes.generar_informes_mensuales",
+    "schedule": crontab(day_of_month=1, hour=env.int("INFORMES_HORA", default=6), minute=40),
+}
+# False: los informes automáticos quedan como borrador y el técnico los revisa y publica.
+# True: se publican y se envían al cliente sin revisión.
+REPORTES_PUBLICAR_AUTOMATICO = env.bool("REPORTES_PUBLICAR_AUTOMATICO", default=False)
 CELERY_BEAT_SCHEDULE_FILENAME = str(BASE_DIR / ".celerybeat" / "programacion")
 
 MESSAGE_TAGS = {

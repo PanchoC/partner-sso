@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block titulo %}Tablero · {{ empresa.razon_social }}{% endblock %}
+{% block contenido %}
+{% with g=datos.global %}
+
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="text-xs font-bold uppercase tracking-widest text-azul">Tablero de gerencia · {{ hoy|date:"d/m/Y" }}</p>
+    <h1 class="text-2xl font-bold sm:text-3xl">{{ empresa.razon_social }}</h1>
+    <p class="mt-1 text-sm text-slate-500">{{ empresa.get_plan_display }} · {{ empresa.numero_trabajadores }} trabajadores · {{ empresa.sedes.count }} sede{{ empresa.sedes.count|pluralize }}</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="{% url 'reportes:exportar' empresa.pk 'matriz' %}" class="rounded-full border border-azul px-4 py-2 text-sm font-semibold text-azul hover:bg-azul hover:text-white">Matriz en Excel</a>
+    <a href="{% url 'reportes:lista' empresa.pk %}" class="rounded-full bg-azul px-4 py-2 text-sm font-semibold text-white hover:bg-azul-osc">{% if puede_editar %}Generar reportes{% else %}Informes{% endif %}</a>
+  </div>
+</div>
+
+{# ---------------- Indicadores ---------------- #}
+<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <a href="{% url 'cumplimiento:matriz' empresa.pk %}" class="rounded-2xl bg-tinta p-5 text-white transition hover:ring-2 hover:ring-azul" style="background-image:radial-gradient(circle at 90% 10%,rgba(0,159,227,.35),transparent 60%)">
+    <p class="text-sm text-slate-300">Cumplimiento legal</p>
+    <p class="mt-1 text-4xl font-extrabold tabular-nums">{% if g.porcentaje is not None %}{{ g.porcentaje }}<span class="text-xl">%</span>{% else %}—{% endif %}</p>
+    <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+      {% include "cumplimiento/_semaforo.html" with r=g %}
+      {% if variacion is not None %}<span class="{% if variacion > 0 %}text-emerald-300{% elif variacion < 0 %}text-red-300{% else %}text-slate-300{% endif %}">{% if variacion > 0 %}+{% endif %}{{ variacion|floatformat:1 }} pts vs mes anterior</span>{% endif %}
+    </div>
+  </a>
+  <a href="{% url 'proyectos:lista' empresa.pk %}" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:ring-azul">
+    <p class="text-sm text-slate-500">Avance del cronograma</p>
+    {% if proyectos %}{% with av=proyectos.0.1 %}
+      <p class="mt-1 text-4xl font-extrabold tabular-nums">{{ av.real }}<span class="text-xl">%</span></p>
+      <p class="mt-2 text-xs text-slate-500">Planificado {{ av.planificado }} % · <span class="font-semibold {% if av.diferencia < -10 %}text-red-600{% elif av.diferencia < 0 %}text-amber-700{% else %}text-emerald-700{% endif %}">{% if av.diferencia > 0 %}+{% endif %}{{ av.diferencia }} pts</span></p>
+    {% endwith %}{% else %}
+      <p class="mt-1 text-4xl font-extrabold text-slate-300">—</p><p class="mt-2 text-xs text-slate-500">Sin proyecto en curso</p>
+    {% endif %}
+  </a>
+  <a href="{% url 'cumplimiento:matriz' empresa.pk %}?estado=vencido" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:ring-azul">
+    <p class="text-sm text-slate-500">Requisitos vencidos</p>
+    <p class="mt-1 text-4xl font-extrabold tabular-nums {% if g.vencidos %}text-red-600{% endif %}">{{ g.vencidos }}</p>
+    <p class="mt-2 text-xs text-slate-500">Requieren renovación inmediata</p>
+  </a>
+  <a href="{% url 'cumplimiento:matriz' empresa.pk %}?estado=por-vencer" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:ring-azul">
+    <p class="text-sm text-slate-500">Por vencer</p>
+    <p class="mt-1 text-4xl font-extrabold tabular-nums {% if g.por_vencer %}text-amber-700{% endif %}">{{ g.por_vencer }}</p>
+    <p class="mt-2 text-xs text-slate-500">En los próximos 30 días · {{ g.evaluados }} de {{ g.total }} requisitos evaluados</p>
+  </a>
+</div>
+
+{# ---------------- Tendencia ---------------- #}
+<section class="mb-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+  <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+    <h2 class="font-bold">Cumplimiento legal en los últimos 12 meses (%)</h2>
+    <p class="text-xs text-slate-500">Calculado con el historial de evaluaciones sobre los requisitos que aplican hoy</p>
+  </div>
+  {# En pantallas angostas el gráfico conserva un ancho legible y se desplaza dentro de su caja. #}
+  <div class="overflow-x-auto"><div class="min-w-[620px]">{{ grafico }}</div></div>
+  <details class="mt-2 text-sm">
+    <summary class="cursor-pointer text-xs font-semibold text-azul">Ver los datos</summary>
+    <div class="mt-2 overflow-x-auto">
+      <table class="w-full text-xs">
+        <thead class="text-left text-slate-500"><tr><th class="py-1 pr-4">Mes</th>{% for corte, valor in serie %}<th class="px-2 py-1 text-right capitalize">{{ corte|date:"M y" }}</th>{% endfor %}</tr></thead>
+        <tbody><tr><td class="py-1 pr-4 font-semibold">Cumplimiento</td>{% for corte, valor in serie %}<td class="px-2 py-1 text-right tabular-nums">{% if valor is not None %}{{ valor }} %{% else %}—{% endif %}</td>{% endfor %}</tr></tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<div class="mb-6 grid gap-6 lg:grid-cols-2">
+  <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <h2 class="mb-3 font-bold">Por grupo de requisitos</h2>
+    {% for r in datos.por_grupo %}
+      <div class="py-1.5">
+        <div class="mb-1 flex items-center justify-between gap-2 text-sm">
+          <span class="truncate">{{ r.nombre }}</span>
+          <span class="flex shrink-0 items-center gap-2"><span class="font-semibold tabular-nums">{% if r.porcentaje is not None %}{{ r.porcentaje }} %{% else %}N/A{% endif %}</span><span class="w-28 text-right text-[11px] text-slate-500">{{ r.semaforo.nombre|default:"No aplica" }}</span></span>
+        </div>
+        {% include "cumplimiento/_barra.html" %}
+      </div>
+    {% empty %}<p class="text-sm text-slate-500">Sin requisitos aplicables.</p>{% endfor %}
+  </section>
+
+  <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <h2 class="mb-3 font-bold">Por sede</h2>
+    {% for r in datos.por_sede %}
+      <div class="py-1.5">
+        <div class="mb-1 flex items-center justify-between gap-2 text-sm">
+          <span class="truncate">{{ r.nombre }}</span>
+          <span class="flex shrink-0 items-center gap-2"><span class="font-semibold tabular-nums">{% if r.porcentaje is not None %}{{ r.porcentaje }} %{% else %}—{% endif %}</span><span class="w-28 text-right text-[11px] text-slate-500">{{ r.semaforo.nombre|default:"" }}</span></span>
+        </div>
+        {% include "cumplimiento/_barra.html" %}
+      </div>
+    {% empty %}<p class="text-sm text-slate-500">Sin sedes registradas.</p>{% endfor %}
+    {% if datos.por_norma %}
+    <h3 class="mb-2 mt-5 text-sm font-bold text-slate-700">Por norma</h3>
+    {% for r in datos.por_norma %}
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 py-1.5 text-sm first-of-type:border-0">
+        <span class="truncate">{{ r.nombre }}</span><span class="font-semibold tabular-nums">{% if r.porcentaje is not None %}{{ r.porcentaje }} %{% else %}N/A{% endif %}</span>
+      </div>
+    {% endfor %}
+    {% endif %}
+  </section>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-5">
+  <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 lg:col-span-3">
+    <h2 class="mb-3 font-bold">Vencimientos de los próximos 60 días</h2>
+    {% for c in vencimientos %}
+      <a href="{% url 'cumplimiento:requisito' empresa.pk c.pk %}" class="flex items-start justify-between gap-3 border-t border-slate-100 py-2.5 text-sm first:border-0 hover:text-azul">
+        <span class="min-w-0"><span class="font-mono text-xs font-semibold text-azul-osc">{{ c.requisito.codigo }}</span> {{ c.requisito.descripcion|truncatechars:90 }}<span class="block text-xs text-slate-500">{{ c.sede.nombre|default:"Toda la empresa" }}</span></span>
+        <span class="shrink-0 whitespace-nowrap text-xs font-semibold {% if c.vencido %}text-red-600{% else %}text-amber-700{% endif %}">{% if c.vencido %}Venció{% else %}Vence{% endif %} {{ c.vence_el|date:"d/m/Y" }}</span>
+      </a>
+    {% empty %}
+      <p class="text-sm text-slate-500">No hay vencimientos en los próximos 60 días.</p>
+    {% endfor %}
+  </section>
+
+  <div class="space-y-6 lg:col-span-2">
+    <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <h2 class="mb-3 font-bold">Cronograma</h2>
+      {% for p, av in proyectos %}
+        <a href="{% url 'proyectos:detalle' empresa.pk p.pk %}" class="block border-t border-slate-100 py-2.5 first:border-0 hover:text-azul">
+          <p class="text-sm font-semibold">{{ p.nombre }}</p>
+          <div class="mt-2">{% include "proyectos/_avance.html" with av=av %}</div>
+          <p class="mt-1 text-xs text-slate-500">{{ av.real }} % real · {{ av.planificado }} % planificado{% if av.atrasadas %} · <span class="font-semibold text-red-600">{{ av.atrasadas }} atrasada{{ av.atrasadas|pluralize }}</span>{% endif %}</p>
+        </a>
+      {% empty %}<p class="text-sm text-slate-500">Sin proyectos en curso.</p>{% endfor %}
+    </section>
+
+    <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <h2 class="mb-3 font-bold">Últimos informes</h2>
+      {% for r in reportes %}
+        <div class="flex items-center justify-between gap-3 border-t border-slate-100 py-2 text-sm first:border-0">
+          <a href="{% url 'reportes:descargar' empresa.pk r.pk %}" target="_blank" rel="noopener" class="min-w-0 truncate font-medium text-azul hover:underline">{{ r.get_tipo_display }} · {{ r.periodo|date:"F Y"|capfirst }}</a>
+          {% if puede_editar and not r.publicado %}<span class="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Borrador</span>{% endif %}
+        </div>
+      {% empty %}<p class="text-sm text-slate-500">Aún no hay informes publicados.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

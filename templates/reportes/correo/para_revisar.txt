@@ -1,0 +1,10 @@
+{% autoescape off %}Hola {{ tecnico.first_name|default:tecnico.email }}:
+
+Se generaron los informes ejecutivos de {{ nombre_periodo }} de sus empresas. Están como borrador:
+revíselos y publíquelos para que lleguen al cliente.
+{% for r in reportes %}
+- {{ r.empresa.razon_social }}
+  {{ sitio }}{% url 'reportes:lista' r.empresa_id %}{% endfor %}
+
+Partner SSO · Grupo Partner Latam
+{% endautoescape %}

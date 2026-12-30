@@ -7,18 +7,43 @@ gestión de Seguridad y Salud en el Trabajo (SST) de las empresas cliente.
 
 ---
 
-## Estado: Fase 3 (lista para revisión)
+## Estado: Fase 4 (lista para revisión)
 
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Estructura, Docker, autenticación, roles, aislamiento entre empresas y clientes con sedes | ✅ Entregada |
 | 2 | Catálogo normativo parametrizable, carga inicial (Decreto 255 / MDT-2024-196) y matriz de cumplimiento | ✅ Entregada |
-| 3 | Plantillas, cronograma, Gantt y alertas | ✅ Esta entrega |
-| 4 | Dashboards y reportes PDF/Excel | Pendiente |
+| 3 | Plantillas, cronograma, Gantt y alertas | ✅ Entregada |
+| 4 | Dashboards y reportes PDF/Excel | ✅ Esta entrega |
 | 5 | Integración con la venta en línea del Plan Integral | Pendiente |
 | 6 | Campos personalizados, Metabase, despliegue en la nube y seguridad | Pendiente |
 
-### Qué incluye la Fase 3
+### Qué incluye la Fase 4
+
+- **Tablero de la consultora** (pantalla de inicio del personal): cumplimiento promedio, requisitos
+  vencidos y por vencer, actividades atrasadas, empresas por nivel del semáforo, **ranking de
+  cumplimiento** con el avance del cronograma de cada empresa y **carga por técnico** (solo
+  superadministrador). Filtros por país, sector, plan, categoría y técnico. El técnico ve solo sus
+  empresas. La tarjeta de ventas en línea se activa en la Fase 5.
+- **Tablero de gerencia por empresa** (pantalla de inicio del cliente): cumplimiento legal con
+  variación frente al mes anterior, avance real vs planificado, vencidos y por vencer, **tendencia de
+  12 meses**, cumplimiento por grupo, sede y norma, vencimientos de 60 días, cronograma e informes.
+- **Tendencia mensual reconstruida del historial de evaluaciones** (incluye vencimientos y «No aplica»),
+  sobre los requisitos que aplican hoy. Antes de la primera evaluación no se muestra dato.
+- **Informe ejecutivo mensual en PDF** con el logo de Grupo Partner Latam y el del cliente (si está
+  cargado en la empresa): resumen en una frase, indicadores, tendencia, cumplimiento por grupo y sede,
+  requisitos que requieren atención con su plan de acción, vencimientos y actividades atrasadas.
+- **Excel**: matriz de cumplimiento (resumen + matriz con colores y filtros) y avance del cronograma.
+  El cliente puede descargarlos al día; el técnico también los guarda en el historial.
+- **Historial de reportes**: se generan como **borrador**, el técnico los revisa y los **publica**; al
+  publicar, cada usuario del cliente recibe un correo. Lo publicado no se puede borrar.
+- **Generación programada**: el día 1 de cada mes se crea el informe ejecutivo del mes anterior de cada
+  empresa activa y cada técnico recibe un correo para revisarlos
+  (`REPORTES_PUBLICAR_AUTOMATICO=True` los publica sin revisión). Manual: `python manage.py generar_informes`.
+- **Gráficos en SVG generados en el servidor**: el mismo gráfico sirve en pantalla y en el PDF, sin
+  librerías de JavaScript ni servicios externos. La tipografía Archivo va incluida en el proyecto.
+
+### Qué incluía la Fase 3
 
 - **Plantillas de proyecto editables** (Configuración → Plantillas de proyecto) por plan y tamaño de
   empresa: fases, actividades, día de inicio, duración, responsable y requisito legal vinculado.
@@ -144,6 +169,13 @@ Para crear su propio superadministrador:
 
 ### Recorrido sugerido para revisar la fase
 
+**Fase 4**
+1. Como **superadministrador**, la pantalla de inicio es el tablero de la consultora: ranking,
+   semáforo y carga por técnico. Filtre por país.
+2. Abra Constructora Andina: tablero con 40 % y su tendencia de 12 meses.
+3. En «Generar reportes», genere el informe ejecutivo, ábralo y publíquelo; el correo llega a Mailpit.
+4. Como **gerente**, la pantalla de inicio es el tablero de su empresa; descargue el informe y la matriz en Excel.
+
 **Fase 3**
 1. Como **técnico**, abra Constructora Andina → «Cronograma de implementación»: 17 actividades,
    avance real contra planificado y 3 atrasadas. Pase a la vista **Gantt**.
@@ -171,6 +203,14 @@ Para crear su propio superadministrador:
 5. Ingrese como **gerente**:
    - Solo ve sus 2 empresas, con selector, y sin botones de edición.
    - Si cambia el número de la URL a otra empresa, recibe 404.
+
+### Verificación de la Fase 4 (30/12/2026)
+
+- **128 pruebas automatizadas** aprobadas en SQLite y en PostgreSQL 16 (18 nuevas): reconstrucción
+  de la tendencia, cartera y carga, gráfico, contenido del PDF, Excel, borradores, publicación,
+  permisos, generación mensual sin duplicados.
+- **Recorrido en navegador** (28 verificaciones) con superadministrador, técnico y gerente, incluido
+  celular y sin cargar recursos externos.
 
 ### Verificación de la Fase 3 (29/12/2026)
 
@@ -229,6 +269,8 @@ apps/empresas/        Empresas cliente, sedes y contactos
 apps/normativa/       Catálogo normativo, reglas paritarias, importación/exportación Excel
 apps/cumplimiento/    Escala, semáforo, matriz, evaluaciones, evidencias y planes de acción
 apps/proyectos/       Plantillas, cronogramas, Gantt, avances publicados y alertas
+apps/tableros/        Tableros de la consultora y de cada empresa, gráficos SVG
+apps/reportes/        Informe ejecutivo PDF, Excel, historial, publicación y envío mensual
 datos/                Carga inicial del catálogo de Ecuador (JSON editable)
 templates/            Pantallas con la línea gráfica de Grupo Partner Latam
 tests/                Pruebas automatizadas (pytest)

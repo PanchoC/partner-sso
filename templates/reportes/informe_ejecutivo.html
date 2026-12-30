@@ -1,0 +1,162 @@
+{% load l10n %}<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe ejecutivo · {{ empresa.razon_social }} · {{ nombre_periodo }}</title>
+<style>
+  @font-face { font-family: Archivo; font-weight: 400; src: url("{{ fuentes.400 }}"); }
+  @font-face { font-family: Archivo; font-weight: 600; src: url("{{ fuentes.600 }}"); }
+  @font-face { font-family: Archivo; font-weight: 700; src: url("{{ fuentes.700 }}"); }
+  @font-face { font-family: Archivo; font-weight: 800; src: url("{{ fuentes.800 }}"); }
+  @page {
+    size: A4; margin: 18mm 16mm 20mm;
+    @bottom-left { content: "Grupo Partner Latam · Informe ejecutivo · {{ empresa.razon_social|escapejs }}"; font: 8pt Archivo; color: #5B5B5A; }
+    @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt Archivo; color: #5B5B5A; }
+  }
+  * { box-sizing: border-box; }
+  body { font-family: Archivo, Helvetica, Arial, sans-serif; font-size: 9.5pt; color: #1D2733; line-height: 1.45; margin: 0; }
+  h1 { font-size: 20pt; font-weight: 800; margin: 0; line-height: 1.15; }
+  h2 { font-size: 12.5pt; font-weight: 700; margin: 18pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #009FE3; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  .eyebrow { font-size: 7.5pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #009FE3; }
+  .gris { color: #5B5B5A; }
+  .pequeno { font-size: 8pt; }
+  .encabezado { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10pt; border-bottom: 1pt solid #E3E8ED; }
+  .encabezado img { height: 34pt; }
+  .encabezado .cliente { max-height: 40pt; max-width: 130pt; }
+  .portada { background: #0E1A24; color: #fff; border-radius: 8pt; padding: 16pt 18pt; margin: 12pt 0 4pt; }
+  .portada .gris { color: #B8C3CC; }
+  .kpis { display: flex; gap: 8pt; margin-top: 12pt; }
+  .kpi { flex: 1; border: 1pt solid #E3E8ED; border-radius: 6pt; padding: 8pt 10pt; }
+  .kpi .valor { font-size: 20pt; font-weight: 800; line-height: 1.1; }
+  .kpi .etiqueta { font-size: 7.5pt; color: #5B5B5A; }
+  .chip { display: inline-block; padding: 1pt 6pt; border-radius: 8pt; color: #fff; font-size: 7.5pt; font-weight: 700; }
+  .lead { font-size: 10.5pt; margin-top: 12pt; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .05em; color: #5B5B5A; border-bottom: 1pt solid #C9D2DA; padding: 4pt 5pt; }
+  td { padding: 4pt 5pt; border-bottom: .5pt solid #E3E8ED; vertical-align: top; }
+  tr { break-inside: avoid; }
+  .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .barra { height: 6pt; background: #E3E8ED; border-radius: 3pt; width: 64pt; margin-top: 3pt; }
+  .barra div { height: 6pt; border-radius: 3pt; }
+  .dos { display: flex; gap: 14pt; }
+  .dos > div { flex: 1; }
+  .codigo { font-family: "DejaVu Sans Mono", monospace; font-size: 7.5pt; font-weight: 700; color: #0077B0; white-space: nowrap; }
+  .rojo { color: #DC2626; font-weight: 700; }
+  .ambar { color: #B45309; font-weight: 700; }
+  .nota { margin-top: 16pt; padding: 8pt 10pt; background: #F4F7F9; border-radius: 6pt; font-size: 8pt; color: #5B5B5A; }
+</style>
+</head>
+<body>
+
+<div class="encabezado">
+  <img src="{{ logo_partner }}" alt="Grupo Partner Latam">
+  {% if logo_cliente %}<img class="cliente" src="{{ logo_cliente }}" alt="{{ empresa.razon_social }}">{% else %}<span class="gris" style="font-weight:700">{{ empresa.razon_social }}</span>{% endif %}
+</div>
+
+<div class="portada">
+  <div class="eyebrow">Informe ejecutivo de Seguridad y Salud en el Trabajo</div>
+  <h1>{{ empresa.razon_social }}</h1>
+  <p class="gris" style="margin-top:4pt">{{ nombre_periodo|capfirst }} · {{ empresa.identificacion_fiscal }} · {{ empresa.pais }} · {{ empresa.numero_trabajadores }} trabajadores en {{ datos.por_sede|length }} sede{{ datos.por_sede|length|pluralize }}</p>
+  <p class="gris pequeno" style="margin:0">Corte del indicador: {{ corte|date:"d/m/Y" }} · Emitido el {{ emision|date:"d/m/Y" }}{% if empresa.tecnico_asignado %} · Técnico responsable: {{ empresa.tecnico_asignado }}{% endif %}</p>
+</div>
+
+<p class="lead">
+  {% if porcentaje is not None %}
+    Al {{ corte|date:"d/m/Y" }}, {{ empresa.razon_social }} cumple el <strong>{{ porcentaje }} %</strong> de los requisitos legales de Seguridad y Salud que le aplican{% if semaforo %} (nivel «{{ semaforo.nombre }}»){% endif %}{% if variacion is not None %}, {% if variacion > 0 %}{{ variacion|floatformat:1 }} puntos más{% elif variacion < 0 %}{{ variacion|floatformat:1|cut:"-" }} puntos menos{% else %}sin cambios{% endif %} que el mes anterior{% endif %}.
+  {% else %}
+    Aún no hay evaluaciones registradas para calcular el cumplimiento legal de {{ empresa.razon_social }}.
+  {% endif %}
+  {% if datos.global.vencidos %} Hay <span class="rojo">{{ datos.global.vencidos }} requisito{{ datos.global.vencidos|pluralize }} vencido{{ datos.global.vencidos|pluralize }}</span> que requiere{{ datos.global.vencidos|pluralize:"n" }} renovación inmediata.{% endif %}
+</p>
+
+<div class="kpis">
+  <div class="kpi">
+    <div class="etiqueta">Cumplimiento legal</div>
+    <div class="valor">{% if porcentaje is not None %}{{ porcentaje }} %{% else %}—{% endif %}</div>
+    {% if semaforo %}<span class="chip" style="background:{{ semaforo.color }}">{{ semaforo.nombre }}</span>{% endif %}
+  </div>
+  <div class="kpi">
+    <div class="etiqueta">Cronograma: real / planificado</div>
+    {% if proyectos %}{% with av=proyectos.0.avance %}<div class="valor">{{ av.real }} % <span class="gris" style="font-size:11pt">/ {{ av.planificado }} %</span></div><div class="etiqueta">{% if av.diferencia < 0 %}<span class="{% if av.diferencia < -10 %}rojo{% else %}ambar{% endif %}">{{ av.diferencia }} pts</span>{% else %}+{{ av.diferencia }} pts{% endif %} · {{ av.atrasadas }} atrasada{{ av.atrasadas|pluralize }}</div>{% endwith %}
+    {% else %}<div class="valor gris">—</div><div class="etiqueta">Sin proyecto en curso</div>{% endif %}
+  </div>
+  <div class="kpi">
+    <div class="etiqueta">Vencidos / por vencer (30 días)</div>
+    <div class="valor"><span class="{% if datos.global.vencidos %}rojo{% endif %}">{{ datos.global.vencidos }}</span> <span class="gris" style="font-size:11pt">/ {{ datos.global.por_vencer }}</span></div>
+  </div>
+  <div class="kpi">
+    <div class="etiqueta">Requisitos evaluados</div>
+    <div class="valor">{{ datos.global.evaluados }} <span class="gris" style="font-size:11pt">de {{ datos.global.total }}</span></div>
+  </div>
+</div>
+
+<h2>Evolución del cumplimiento legal (12 meses, %)</h2>
+{{ grafico }}
+<p class="gris pequeno">Calculado con el historial de evaluaciones sobre los requisitos que aplican hoy. Los requisitos sin evaluar o vencidos cuentan como 0 %; los «No aplica» se excluyen.</p>
+
+<div class="dos">
+  <div>
+    <h2>Por grupo de requisitos</h2>
+    <table>
+      {% for r in datos.por_grupo %}
+      <tr><td>{{ r.nombre }}</td><td><div class="barra">{% if r.porcentaje is not None %}<div style="width: {{ r.porcentaje|unlocalize }}%; background: {{ r.semaforo.color|default:'#9D9D9C' }}"></div>{% endif %}</div></td><td class="num"><strong>{% if r.porcentaje is not None %}{{ r.porcentaje }} %{% else %}N/A{% endif %}</strong></td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div>
+    <h2>Por sede</h2>
+    <table>
+      {% for r in datos.por_sede %}
+      <tr><td>{{ r.nombre }}</td><td><div class="barra">{% if r.porcentaje is not None %}<div style="width: {{ r.porcentaje|unlocalize }}%; background: {{ r.semaforo.color|default:'#9D9D9C' }}"></div>{% endif %}</div></td><td class="num"><strong>{% if r.porcentaje is not None %}{{ r.porcentaje }} %{% else %}—{% endif %}</strong></td></tr>
+      {% empty %}<tr><td class="gris">Sin sedes registradas.</td></tr>{% endfor %}
+    </table>
+    <p class="gris pequeno" style="margin-top:4pt">Cada sede incluye sus requisitos propios y los de nivel de empresa.</p>
+  </div>
+</div>
+
+<h2>Requisitos que requieren atención ({{ atencion|length }})</h2>
+{% if atencion %}
+<table>
+  <thead><tr><th>Código</th><th>Requisito</th><th>Ámbito</th><th>Estado</th><th>Plan de acción abierto</th></tr></thead>
+  <tbody>
+  {% for f, planes in atencion %}
+    <tr>
+      <td class="codigo">{{ f.requisito.codigo }}</td>
+      <td>{{ f.requisito.descripcion }}{% if f.observaciones %}<br><span class="gris pequeno">{{ f.observaciones }}</span>{% endif %}</td>
+      <td class="pequeno">{{ f.sede.nombre|default:"Empresa" }}</td>
+      <td style="white-space:nowrap">{% if f.vencido %}<span class="chip" style="background:#DC2626">Vencido</span>{% else %}<span class="chip" style="background:{{ f.calificacion.color }}">{{ f.calificacion.nombre }}</span>{% endif %}</td>
+      <td class="pequeno">{% for p in planes %}{{ p.accion }}{% if p.responsable %} · {{ p.responsable }}{% endif %}{% if p.fecha_compromiso %} · {{ p.fecha_compromiso|date:"d/m/Y" }}{% endif %}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="gris">—</span>{% endfor %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="gris">No hay requisitos vencidos ni con calificación inferior a «Cumple».</p>{% endif %}
+{% if datos.global.sin_evaluar %}<p class="gris pequeno" style="margin-top:4pt">Además, {{ datos.global.sin_evaluar }} requisito{{ datos.global.sin_evaluar|pluralize }} aún no {% if datos.global.sin_evaluar == 1 %}ha sido evaluado{% else %}han sido evaluados{% endif %}.</p>{% endif %}
+
+<h2>Vencimientos de los próximos 60 días</h2>
+{% if vencimientos %}
+<table>
+  <thead><tr><th>Fecha</th><th>Código</th><th>Requisito</th><th>Ámbito</th></tr></thead>
+  <tbody>{% for f in vencimientos %}<tr><td class="num {% if f.vencido %}rojo{% else %}ambar{% endif %}">{{ f.vence_el|date:"d/m/Y" }}</td><td class="codigo">{{ f.requisito.codigo }}</td><td>{{ f.requisito.descripcion }}</td><td class="pequeno">{{ f.sede.nombre|default:"Empresa" }}</td></tr>{% endfor %}</tbody>
+</table>
+{% else %}<p class="gris">No hay vencimientos en los próximos 60 días.</p>{% endif %}
+
+{% for p in proyectos %}
+<h2>Cronograma: {{ p.proyecto.nombre }}</h2>
+<p>Avance real <strong>{{ p.avance.real }} %</strong> frente a <strong>{{ p.avance.planificado }} %</strong> planificado a la fecha de emisión ({% if p.avance.diferencia >= 0 %}+{% endif %}{{ p.avance.diferencia }} puntos). {{ p.avance.completadas }} de {{ p.avance.total }} actividades completadas; fin previsto el {{ p.avance.fecha_fin|date:"d/m/Y" }}.</p>
+{% if p.atrasadas %}
+<table>
+  <thead><tr><th>Actividad atrasada</th><th>Responsable</th><th class="num">Debía terminar</th><th class="num">Avance</th></tr></thead>
+  <tbody>{% for a in p.atrasadas %}<tr><td>{{ a.nombre }}</td><td class="pequeno">{{ a.get_responsable_display }}{% if a.responsable_detalle %}: {{ a.responsable_detalle }}{% endif %}</td><td class="num rojo">{{ a.fecha_fin|date:"d/m/Y" }}</td><td class="num">{{ a.avance }} %</td></tr>{% endfor %}</tbody>
+</table>
+{% else %}<p class="gris">No hay actividades atrasadas.</p>{% endif %}
+{% endfor %}
+
+<div class="nota">
+  Escala de calificación: Cumple 100 %, Cumple parcialmente 80 %, Por mejorar 50 %, No cumple 0 %; «No aplica» se excluye del cálculo. El porcentaje se pondera por la importancia (peso) de cada requisito.
+  {% if pendientes_validacion %}{{ pendientes_validacion }} de los requisitos evaluados están pendientes de validación técnica en el catálogo normativo.{% endif %}
+  Elaborado por Grupo Partner Latam con la información registrada en la plataforma Partner SSO.
+</div>
+</body>
+</html>

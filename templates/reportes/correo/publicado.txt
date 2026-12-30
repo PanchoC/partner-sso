@@ -1,0 +1,12 @@
+{% autoescape off %}Estimado/a cliente de {{ reporte.empresa.razon_social }}:
+
+Grupo Partner Latam publicó un nuevo informe en la plataforma:
+
+{{ reporte.get_tipo_display }} · {{ nombre_periodo }}
+
+Puede verlo y descargarlo desde su tablero:
+{{ enlace }}
+
+Grupo Partner Latam
+Seguridad, Salud y Ambiente
+{% endautoescape %}

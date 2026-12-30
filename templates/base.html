@@ -4,9 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block titulo %}{{ PLATAFORMA_NOMBRE }}{% endblock %} · Grupo Partner Latam</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   {# CSS compilado con Tailwind (frontend/) y HTMX incluidos en el proyecto: no dependen de servicios externos. #}
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <script src="{% static 'js/htmx.min.js' %}" defer></script>
@@ -27,12 +24,22 @@
 
     <nav id="menu" class="hidden w-full flex-col gap-3 md:flex md:w-auto md:flex-row md:items-center md:gap-6">
       {% if user.es_personal_consultora %}
+        <a href="{% url 'tableros:consultora' %}" class="text-sm text-slate-200 hover:text-azul">Tablero</a>
         <a href="{% url 'empresas:lista' %}" class="text-sm text-slate-200 hover:text-azul">Empresas</a>
         <a href="{% url 'empresas:crear' %}" class="text-sm text-slate-200 hover:text-azul">Nueva empresa</a>
         <a href="{% url 'normativa:catalogo' %}" class="text-sm text-slate-200 hover:text-azul">Catálogo normativo</a>
         {% if user.es_superadmin %}<a href="{% url 'admin:index' %}" class="text-sm text-slate-200 hover:text-azul">Configuración</a>{% endif %}
       {% endif %}
 
+      {% if user.es_cliente and request.empresa_activa %}
+        {% with e=request.empresa_activa %}
+        <a href="{% url 'tableros:empresa' e.pk %}" class="text-sm text-slate-200 hover:text-azul">Tablero</a>
+        <a href="{% url 'cumplimiento:matriz' e.pk %}" class="text-sm text-slate-200 hover:text-azul">Cumplimiento</a>
+        <a href="{% url 'proyectos:lista' e.pk %}" class="text-sm text-slate-200 hover:text-azul">Cronograma</a>
+        <a href="{% url 'reportes:lista' e.pk %}" class="text-sm text-slate-200 hover:text-azul">Reportes</a>
+        <a href="{% url 'empresas:detalle' e.pk %}" class="text-sm text-slate-200 hover:text-azul">Mi empresa</a>
+        {% endwith %}
+      {% endif %}
       {% if empresas_usuario|length > 1 %}
         <form method="post" action="{% url 'nucleo:seleccionar_empresa' %}">
           {% csrf_token %}

@@ -10,6 +10,8 @@ urlpatterns = [
     path("cuentas/", include("apps.cuentas.urls")),
     path("empresas/<int:empresa_pk>/cumplimiento/", include("apps.cumplimiento.urls")),
     path("empresas/<int:empresa_pk>/proyectos/", include("apps.proyectos.urls")),
+    path("empresas/<int:empresa_pk>/reportes/", include("apps.reportes.urls")),
+    path("", include("apps.tableros.urls")),
     path("empresas/", include("apps.empresas.urls")),
     path("normativa/", include("apps.normativa.urls")),
     path("", include("apps.nucleo.urls")),

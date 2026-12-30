@@ -12,9 +12,9 @@ from .permisos import empresas_visibles
 def inicio(request):
     """Punto de entrada tras iniciar sesión: cada rol va a su pantalla principal."""
     if request.user.es_personal_consultora:
-        return redirect("empresas:lista")
+        return redirect("tableros:consultora")
     if request.empresa_activa is not None:
-        return redirect("empresas:detalle", empresa_pk=request.empresa_activa.pk)
+        return redirect("tableros:empresa", empresa_pk=request.empresa_activa.pk)
     return render(request, "nucleo/sin_empresa.html")
 
 
@@ -28,7 +28,7 @@ def seleccionar_empresa(request):
         raise Http404("Empresa no válida") from error
     empresa = get_object_or_404(empresas_visibles(request.user), pk=empresa_id)
     request.session[CLAVE_SESION] = empresa.pk
-    return redirect("empresas:detalle", empresa_pk=empresa.pk)
+    return redirect("tableros:empresa", empresa_pk=empresa.pk)
 
 
 def salud(request):
